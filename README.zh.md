@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.2.1`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.3.0`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,7 +37,7 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.1/dsh-theme-anastasia-1.2.1.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.3.0/dsh-theme-anastasia-1.3.0.tgz
 ```
 
 ## 核心特性
@@ -50,7 +50,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
   - 输入框 1px 冰晶丝绸流光边（聚焦 7.5s 缓行、打字 2.4s 提速 + 光标冰晶星芒）；
   - AI 流式思考/生成时极光亮度与飘雪速度自动微提呼应；
   - 空会话首页底部克制浮现「霜冕微语」铭文签（基于真实几何位置判断，进入对话或开启弹窗自动隐身，绝不遮挡输入框）。
-- **明暗双模安全毛玻璃工艺**：完整定制亮色「霜雪圣殿」与暗色「至冬极夜」`--dsw-*` token；侧栏与输入卡毛玻璃均走 `::before` 伪元素，不破坏内部 `position: fixed` 设置弹窗布局；弹层、代码块与思考折叠头保持高可读性底板。
+- **全屏浑然一体液态冰晶玻璃（明暗双模）**：彻底消除侧栏与主画布的多层叠加黑墙与灰块按钮，壁纸从最左侧至最右侧全幅贯通；侧栏、`New Session` 按钮、液态玻璃输入卡、`+` 按钮与对话气泡统一通透磨砂语言，支持画布不透明度一路调至 `0%`（内置「通透浑然 / 清晰阅读 / 极净赏图」三档预设）；侧栏与输入卡毛玻璃均走 `::before` 伪元素，绝不破坏内部 `position: fixed` 设置弹窗布局。
 - **双控制入口**：右下角冰晶悬浮球（`Alt + A`）、一键「纯享赏图」模式（`Alt + V`）、以及原生 **设置 → 冰神主题** 完整配置页（持久化至 `$DSH_HOME/dsh-theme-anastasia.json`）。
 
 ## 快捷键

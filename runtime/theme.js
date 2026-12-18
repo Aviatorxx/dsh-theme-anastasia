@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.2.0 — Browser live visual engine.
+ * dsh-theme-anastasia v1.3.0 — Browser live visual engine.
  *
  * Highlights:
  *  - Per-scene adaptive Cryo palette & aurora hue sync
@@ -16,7 +16,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.2.0',
+    version: BOOT.version || '1.3.0',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -107,8 +107,8 @@
 
     var dSurface = Number(cfg.darkSurface)
     var lSurface = Number(cfg.lightSurface)
-    var dSidebar = Math.min(0.96, dSurface + 0.12)
-    var lSidebar = Math.min(0.98, lSurface + 0.08)
+    var dSidebar = Math.min(0.72, Math.max(0.14, dSurface * 0.72 + 0.14))
+    var lSidebar = Math.min(0.78, Math.max(0.22, lSurface * 0.68 + 0.18))
     var p = Number(cfg.panelOpacity)
     var p1 = Math.max(0.7, Math.min(1, p - 0.01))
     var p2 = Math.max(0.72, Math.min(1, p + 0.01))
@@ -619,7 +619,7 @@
       '<div class="ana-dw-row">' + presetBtns + '</div>' +
       '<div class="ana-dw-slider">' +
       '<div class="ana-dw-slider-head"><span>' + (dark ? '暗色画布不透明度' : '亮色画布不透明度') + '</span><span data-val="' + surfaceKey + '">' + surfaceVal + '%</span></div>' +
-      '<input type="range" min="15" max="92" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
+      '<input type="range" min="0" max="88" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
       '</div>' +
       '<div class="ana-dw-slider">' +
       '<div class="ana-dw-slider-head"><span>飘雪与冰晶密度</span><span data-val="snowDensity">' + snowVal + '%</span></div>' +

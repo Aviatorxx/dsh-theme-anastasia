@@ -28,7 +28,7 @@ A dynamic live-wallpaper & frosted-glass theme plugin for [DeepSeek Harness (DSH
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.2.1`.)*
+*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.3.0`.)*
 
 ### 2. In DSH Web / Desktop UI
 
@@ -37,7 +37,7 @@ Open **Plugins → Add plugin** (or **Plugin Market → Themes**), search **`dsh
 ### 3. From GitHub Release tarball (no build step)
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.1/dsh-theme-anastasia-1.2.1.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.3.0/dsh-theme-anastasia-1.3.0.tgz
 ```
 
 ## Features
@@ -46,7 +46,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 - **Custom Looping Video & Animated Wallpaper Upload**: Upload local `.mp4`, `.webm`, `.mov`, `.gif`, `.webp`, `.png`, or `.jpg` files (up to 80 MB) served via HTTP Range `206` streaming routes on the host.
 - **Dual-Canvas 60fps Snow & Vector Cryo Crystals**: Far/mid snow layers on the backdrop canvas and 6-petal vector cryo snowflakes + cursor frost sparks + click ripples on a `pointer-events: none` foreground canvas (`z-index: 40`, above chat surfaces, below modal dialogs). Automatically pauses when the browser tab is hidden and respects `prefers-reduced-motion`.
 - **Living Camera & Reactive Effects**: Subtle Ken Burns drift, damped 3D mouse parallax, top aurora shimmer that accelerates while the agent is streaming, a 1px animated silk border on the focused/typing composer card, typing frost sparks, and a hero-only inscription badge (geometry-checked so it never overlaps the active chat composer).
-- **Safe Frosted Glass Tokens (Light & Dark)**: Full `--dsw-*` token overrides for both light and dark modes. Sidebar and composer glass filters are mounted on `::before` pseudo-elements so `position: fixed` descendants (such as Settings modals) are never trapped.
+- **Unified Full-Bleed Cryo Glass (Light & Dark)**: Zero opaque sidebar cutout or multi-layer haze — the live artwork flows edge-to-edge behind a single whisper-thin frosted sidebar, liquid-glass composer card, translucent `New Session` / `+` buttons, and frosted chat bubbles. Full `--dsw-*` token overrides with `::before` glass mounting so `position: fixed` Settings modals are never trapped.
 - **Two Control Surfaces**:
   - Floating cryo orb + quick drawer (**`Alt + A`**)
   - Pure Showcase mode (**`Alt + V`**, press `Esc` or click to return)

@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.2.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》动态主题
+ * dsh-theme-anastasia v1.3.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -208,21 +208,21 @@ html[data-ana-paused="1"] .ana-aurora::after {
   pointer-events: none;
 }
 
-/* ── 6. 智能可读性遮罩 + 电影暗角 ── */
+/* ── 6. 轻盈电影暗角与薄纱（克制不发灰，还原原画通透色彩） ── */
 .ana-veil {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 90% 85% at 50% 48%, transparent 48%, rgba(185, 214, 245, 0.2) 100%),
-    linear-gradient(180deg, rgba(240, 247, 255, var(--ana-l-veil, 0.08)) 0%, rgba(235, 245, 255, var(--ana-l-veil, 0.08)) 100%);
+    radial-gradient(ellipse 96% 90% at 50% 48%, transparent 58%, rgba(195, 222, 248, 0.14) 100%),
+    linear-gradient(180deg, rgba(242, 248, 255, var(--ana-l-veil, 0.04)) 0%, rgba(238, 246, 255, var(--ana-l-veil, 0.04)) 100%);
   transition: opacity 320ms ease, background 300ms ease;
 }
 
 body[data-ds-dark-theme] .ana-veil {
   background:
-    radial-gradient(ellipse 88% 82% at 52% 45%, transparent 40%, rgba(4, 10, 22, 0.52) 100%),
-    linear-gradient(180deg, rgba(6, 13, 25, var(--ana-d-veil, 0.18)) 0%, rgba(5, 11, 22, var(--ana-d-veil, 0.18)) 100%);
+    radial-gradient(ellipse 94% 88% at 54% 46%, transparent 50%, rgba(4, 10, 24, 0.28) 100%),
+    linear-gradient(180deg, rgba(6, 13, 26, var(--ana-d-veil, 0.06)) 0%, rgba(5, 11, 22, var(--ana-d-veil, 0.06)) 100%);
 }
 
 html[data-ana-showcase="1"] .ana-veil {
@@ -244,16 +244,16 @@ body[data-ds-dark-theme] .ana-frost-frame {
     inset 0 1px 0 rgba(145, 220, 255, 0.18);
 }
 
-/* ── 7. 霜雪圣殿（亮色）原生 --dsw-* Token ── */
+/* ── 7. 霜雪圣殿（亮色）全屏通透 --dsw-* Token ── */
 html[data-ana="on"] body {
   --ana-accent: var(--ana-scene-light-accent, #0d63cc);
-  --ana-hairline: rgba(25, 86, 160, 0.15);
-  --ana-hairline-strong: rgba(14, 110, 214, 0.36);
+  --ana-hairline: rgba(25, 88, 168, 0.16);
+  --ana-hairline-strong: rgba(14, 110, 214, 0.42);
 
-  --dsw-alias-bg-base: rgba(244, 249, 255, var(--ana-l-surface, 0.56)) !important;
-  --dsw-specific-sidebar-fill: rgba(235, 244, 255, var(--ana-l-sidebar, 0.64)) !important;
-  --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--ana-accent) 13%, transparent) !important;
-  --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--ana-accent) 18%, transparent) !important;
+  --dsw-alias-bg-base: rgba(242, 248, 255, var(--ana-l-surface, 0.24)) !important;
+  --dsw-specific-sidebar-fill: rgba(238, 246, 255, var(--ana-l-sidebar, 0.34)) !important;
+  --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--ana-accent) 14%, rgba(255, 255, 255, 0.36)) !important;
+  --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--ana-accent) 20%, rgba(255, 255, 255, 0.42)) !important;
   --dsw-alias-brand-primary: var(--ana-accent) !important;
   --dsw-alias-brand-text: color-mix(in srgb, var(--ana-accent) 88%, #041b3d) !important;
   --dsw-alias-link: var(--ana-accent) !important;
@@ -261,41 +261,42 @@ html[data-ana="on"] body {
   --dsw-alias-button-info-hover: color-mix(in srgb, var(--ana-accent) 86%, #000) !important;
   --dsw-alias-button-primary-fill: var(--ana-accent) !important;
   --dsw-alias-button-primary-hover: color-mix(in srgb, var(--ana-accent) 84%, #000) !important;
-  --dsw-alias-border-l1: rgba(25, 86, 160, 0.1) !important;
-  --dsw-alias-border-l2: rgba(25, 86, 160, 0.17) !important;
-  --dsw-alias-border-l3: rgba(25, 86, 160, 0.25) !important;
+  --dsw-alias-border-l1: rgba(25, 86, 160, 0.12) !important;
+  --dsw-alias-border-l2: rgba(25, 86, 160, 0.19) !important;
+  --dsw-alias-border-l3: rgba(25, 86, 160, 0.27) !important;
   --dsw-alias-border-selected: color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
-  --dsw-alias-interactive-bg-hover: rgba(18, 96, 188, 0.08) !important;
-  --dsw-alias-interactive-bg-active: rgba(18, 96, 188, 0.14) !important;
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, 0.34) !important;
+  --dsw-alias-interactive-bg-active: rgba(18, 96, 188, 0.16) !important;
   --dsw-alias-bg-document-selection: rgba(56, 189, 248, 0.3) !important;
-  --dsw-specific-bubble: rgba(220, 238, 255, 0.84) !important;
-  --dsw-specific-bubble-highlight: rgba(196, 226, 255, 0.92) !important;
-  --dsw-specific-input-major: rgba(250, 253, 255, 0.82) !important;
-  --dsw-alias-card-fill: rgba(247, 251, 255, 0.84) !important;
-  --dsw-alias-card-fill-hover: rgba(238, 246, 255, 0.94) !important;
-  --dsw-alias-markdown-code-block: rgba(241, 247, 255, 0.88) !important;
-  --dsw-alias-markdown-code-block-banner: rgba(228, 239, 252, 0.94) !important;
+  --dsw-specific-bubble: rgba(232, 244, 255, 0.74) !important;
+  --dsw-specific-bubble-highlight: rgba(210, 234, 255, 0.86) !important;
+  --dsw-specific-input-major: rgba(248, 252, 255, 0.56) !important;
+  --dsw-alias-card-fill: rgba(246, 251, 255, 0.74) !important;
+  --dsw-alias-card-fill-hover: rgba(238, 247, 255, 0.88) !important;
+  --dsw-alias-markdown-code-block: rgba(242, 248, 255, 0.84) !important;
+  --dsw-alias-markdown-code-block-banner: rgba(228, 240, 253, 0.92) !important;
   --dsw-alias-markdown-inline-code: rgba(215, 233, 252, 0.72) !important;
-  --dsw-alias-scrollbar-bg-l1: rgba(30, 108, 196, 0.24) !important;
-  --dsw-alias-scrollbar-hover-l1: rgba(18, 102, 200, 0.45) !important;
+  --dsw-alias-scrollbar-bg-l1: rgba(30, 108, 196, 0.26) !important;
+  --dsw-alias-scrollbar-hover-l1: rgba(18, 102, 200, 0.48) !important;
   --dsw-alias-trajectory-accent: var(--ana-accent) !important;
-  --dsw-alias-label-primary: #0b192c !important;
-  --dsw-alias-label-secondary: #334e6f !important;
-  --dsw-alias-bg-layer-1: rgba(247, 251, 255, var(--ana-panel-1, 0.95)) !important;
-  --dsw-alias-bg-layer-2: rgba(249, 252, 255, var(--ana-panel-2, 0.97)) !important;
-  --dsw-alias-bg-layer-3: rgba(241, 247, 255, var(--ana-panel-3, 0.98)) !important;
+  --dsw-alias-label-primary: #081529 !important;
+  --dsw-alias-label-secondary: #1e3858 !important;
+  --dsw-alias-label-tertiary: #3b587c !important;
+  --dsw-alias-bg-layer-1: rgba(247, 251, 255, var(--ana-panel-1, 0.92)) !important;
+  --dsw-alias-bg-layer-2: rgba(249, 252, 255, var(--ana-panel-2, 0.95)) !important;
+  --dsw-alias-bg-layer-3: rgba(241, 247, 255, var(--ana-panel-3, 0.97)) !important;
 }
 
-/* ── 8. 至冬极夜（暗色）原生 --dsw-* Token ── */
+/* ── 8. 至冬极夜（暗色）全屏通透 --dsw-* Token ── */
 html[data-ana="on"] body[data-ds-dark-theme] {
   --ana-accent: var(--ana-scene-dark-accent, #78d8ff);
-  --ana-hairline: rgba(130, 206, 255, 0.18);
-  --ana-hairline-strong: rgba(120, 214, 255, 0.44);
+  --ana-hairline: rgba(150, 218, 255, 0.22);
+  --ana-hairline-strong: rgba(128, 220, 255, 0.52);
 
-  --dsw-alias-bg-base: rgba(8, 15, 28, var(--ana-d-surface, 0.36)) !important;
-  --dsw-specific-sidebar-fill: rgba(10, 18, 34, var(--ana-d-sidebar, 0.48)) !important;
-  --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--ana-accent) 16%, transparent) !important;
-  --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--ana-accent) 22%, transparent) !important;
+  --dsw-alias-bg-base: rgba(6, 14, 28, var(--ana-d-surface, 0.12)) !important;
+  --dsw-specific-sidebar-fill: rgba(7, 16, 32, var(--ana-d-sidebar, 0.22)) !important;
+  --dsw-specific-sidebar-nav-item-active: color-mix(in srgb, var(--ana-accent) 18%, rgba(10, 22, 44, 0.26)) !important;
+  --dsw-specific-sidebar-nav-item-active-accent: color-mix(in srgb, var(--ana-accent) 24%, rgba(10, 22, 44, 0.3)) !important;
   --dsw-alias-brand-primary: var(--ana-accent) !important;
   --dsw-alias-brand-text: var(--ana-scene-dark-accent-soft, #a8e8ff) !important;
   --dsw-alias-link: var(--ana-accent) !important;
@@ -304,44 +305,55 @@ html[data-ana="on"] body[data-ds-dark-theme] {
   --dsw-alias-button-primary-fill: var(--ana-accent) !important;
   --dsw-alias-button-primary-hover: var(--ana-scene-dark-accent-soft, #a8e8ff) !important;
   --dsw-alias-label-primary-foreground: #061324 !important;
-  --dsw-alias-border-l1: rgba(130, 206, 255, 0.12) !important;
-  --dsw-alias-border-l2: rgba(130, 206, 255, 0.2) !important;
-  --dsw-alias-border-l3: rgba(130, 206, 255, 0.28) !important;
+  --dsw-alias-border-l1: rgba(145, 215, 255, 0.13) !important;
+  --dsw-alias-border-l2: rgba(145, 215, 255, 0.22) !important;
+  --dsw-alias-border-l3: rgba(145, 215, 255, 0.3) !important;
   --dsw-alias-border-selected: color-mix(in srgb, var(--ana-accent) 72%, transparent) !important;
-  --dsw-alias-interactive-bg-hover: rgba(120, 205, 255, 0.1) !important;
-  --dsw-alias-interactive-bg-active: rgba(120, 205, 255, 0.18) !important;
+  --dsw-alias-interactive-bg-hover: rgba(140, 212, 255, 0.12) !important;
+  --dsw-alias-interactive-bg-active: rgba(140, 212, 255, 0.2) !important;
   --dsw-alias-bg-document-selection: rgba(86, 196, 255, 0.34) !important;
-  --dsw-specific-bubble: rgba(18, 40, 72, 0.74) !important;
-  --dsw-specific-bubble-highlight: rgba(28, 58, 102, 0.86) !important;
-  --dsw-specific-input-major: rgba(11, 21, 39, 0.7) !important;
-  --dsw-alias-card-fill: rgba(13, 24, 44, 0.74) !important;
-  --dsw-alias-card-fill-hover: rgba(18, 33, 58, 0.86) !important;
-  --dsw-alias-markdown-code-block: rgba(9, 17, 31, 0.86) !important;
-  --dsw-alias-markdown-code-block-banner: rgba(14, 26, 46, 0.94) !important;
-  --dsw-alias-markdown-inline-code: rgba(34, 62, 98, 0.72) !important;
-  --dsw-alias-scrollbar-bg-l1: rgba(125, 211, 252, 0.26) !important;
-  --dsw-alias-scrollbar-hover-l1: rgba(125, 211, 252, 0.5) !important;
+  --dsw-specific-bubble: rgba(12, 28, 56, 0.56) !important;
+  --dsw-specific-bubble-highlight: rgba(22, 48, 88, 0.72) !important;
+  --dsw-specific-input-major: rgba(9, 19, 38, 0.36) !important;
+  --dsw-alias-card-fill: rgba(10, 22, 44, 0.56) !important;
+  --dsw-alias-card-fill-hover: rgba(16, 32, 60, 0.72) !important;
+  --dsw-alias-markdown-code-block: rgba(8, 17, 34, 0.78) !important;
+  --dsw-alias-markdown-code-block-banner: rgba(13, 25, 48, 0.88) !important;
+  --dsw-alias-markdown-inline-code: rgba(30, 58, 96, 0.66) !important;
+  --dsw-alias-scrollbar-bg-l1: rgba(135, 216, 255, 0.28) !important;
+  --dsw-alias-scrollbar-hover-l1: rgba(135, 216, 255, 0.52) !important;
   --dsw-alias-trajectory-accent: var(--ana-accent) !important;
-  --dsw-alias-label-primary: #eef6ff !important;
-  --dsw-alias-label-secondary: #aec8e6 !important;
-  --dsw-alias-label-tertiary: #7e9ec2 !important;
-  --dsw-alias-bg-layer-1: rgba(12, 22, 38, var(--ana-panel-1, 0.94)) !important;
-  --dsw-alias-bg-layer-2: rgba(14, 25, 44, var(--ana-panel-2, 0.96)) !important;
-  --dsw-alias-bg-layer-3: rgba(18, 31, 54, var(--ana-panel-3, 0.98)) !important;
+  --dsw-alias-label-primary: #f4f9ff !important;
+  --dsw-alias-label-secondary: #c9dff7 !important;
+  --dsw-alias-label-tertiary: #aac8e8 !important;
+  --dsw-alias-bg-layer-1: rgba(10, 20, 38, var(--ana-panel-1, 0.92)) !important;
+  --dsw-alias-bg-layer-2: rgba(12, 24, 44, var(--ana-panel-2, 0.94)) !important;
+  --dsw-alias-bg-layer-3: rgba(16, 30, 54, var(--ana-panel-3, 0.96)) !important;
 }
 
-/* ── 9. 安全玻璃工艺：侧栏通过 ::before 施加毛玻璃（绝不加在本体，保护内部 fixed 弹窗） ── */
+/* ── 9. 全屏浑然一体架构：消除多层叠加黑墙，侧栏与画布无缝融为一张流动霜境 ── */
+/* 外框 _frame 完全透明，杜绝与内部主画布/侧栏双层叠暗 */
+html[data-ana="on"] div[class*="_frame"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* 侧栏本体与内部 _root 全部清零底色，仅由 ::before 承担唯一一层轻柔霜玻璃（同时保护内部 fixed 弹窗！） */
+html[data-ana="on"] [class*="_sidebarCol"],
+html[data-ana="on"] [class*="_sidebarCol"] > [class*="_root"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
 html[data-ana="on"] [class*="_sidebarCol"] {
   position: relative;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    16px 0 28px -16px color-mix(in srgb, var(--ana-accent) 20%, transparent);
+  border-right: 1px solid rgba(25, 98, 184, 0.12) !important;
+  box-shadow: none !important;
 }
 
 html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"] {
-  box-shadow:
-    inset 0 1px 0 rgba(160, 224, 255, 0.1),
-    16px 0 28px -16px color-mix(in srgb, var(--ana-accent) 24%, transparent);
+  border-right: 1px solid rgba(155, 224, 255, 0.14) !important;
+  box-shadow: none !important;
 }
 
 html[data-ana="on"] [class*="_sidebarCol"]::before {
@@ -350,9 +362,92 @@ html[data-ana="on"] [class*="_sidebarCol"]::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-color: var(--dsw-specific-sidebar-fill);
-  -webkit-backdrop-filter: blur(18px) saturate(1.22);
-  backdrop-filter: blur(18px) saturate(1.22);
+  background: linear-gradient(
+    90deg,
+    rgba(242, 248, 255, calc(var(--ana-l-sidebar, 0.32) * 1.12)) 0%,
+    rgba(238, 246, 255, calc(var(--ana-l-sidebar, 0.32) * 0.86)) 100%
+  );
+  -webkit-backdrop-filter: blur(4px) saturate(1.16);
+  backdrop-filter: blur(4px) saturate(1.16);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"]::before {
+  background: linear-gradient(
+    90deg,
+    rgba(6, 14, 28, calc(var(--ana-d-sidebar, 0.22) * 1.32)) 0%,
+    rgba(8, 17, 34, calc(var(--ana-d-sidebar, 0.22) * 0.88)) 100%
+  );
+  -webkit-backdrop-filter: blur(4px) saturate(1.2);
+  backdrop-filter: blur(4px) saturate(1.2);
+}
+
+/* 消除侧栏底部沉闷的渐变遮挡条 */
+html[data-ana="on"] span[class*="_scrollFade"] {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+/* 统一侧栏「New Session / 新会话」主按钮为通透液态冰晶玻璃（告别浑浊灰块） */
+html[data-ana="on"] button[class*="_newSession"] {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border: 1px solid rgba(28, 102, 192, 0.2) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 14px -8px rgba(12, 42, 86, 0.16) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease !important;
+}
+
+html[data-ana="on"] button[class*="_newSession"]:hover {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 46%, transparent) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] button[class*="_newSession"] {
+  background: rgba(140, 212, 255, 0.1) !important;
+  border: 1px solid rgba(162, 224, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(215, 244, 255, 0.16), 0 6px 18px -10px rgba(2, 10, 24, 0.45) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] button[class*="_newSession"]:hover {
+  background: rgba(140, 212, 255, 0.18) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 58%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(225, 248, 255, 0.24), 0 0 18px -6px color-mix(in srgb, var(--ana-accent) 36%, transparent) !important;
+}
+
+/* 统一侧栏选中项与文字在通透原画上的清晰可读性 */
+html[data-ana="on"] [class*="_sidebarCol"] {
+  text-shadow: 0 1px 4px rgba(255, 255, 255, 0.72);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"] {
+  text-shadow: 0 1px 7px rgba(3, 10, 24, 0.72);
+}
+
+/* 首页标语「Into the Unknown / 探索未至之境」与 Preview 徽章：清透悬浮，不与原画割裂 */
+html[data-ana="on"] span[class*="_previewBadge"] {
+  background: rgba(255, 255, 255, 0.56) !important;
+  border: 1px solid rgba(28, 102, 192, 0.2) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] span[class*="_previewBadge"] {
+  background: rgba(135, 212, 255, 0.14) !important;
+  border: 1px solid rgba(160, 224, 255, 0.26) !important;
+  color: #dff4ff !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] main h1,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_hero"],
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_welcome"],
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_brand"] {
+  text-shadow: 0 2px 14px rgba(3, 10, 26, 0.78), 0 0 24px rgba(100, 198, 255, 0.22);
+}
+
+html[data-ana="on"] body:not([data-ds-dark-theme]) main h1,
+html[data-ana="on"] body:not([data-ds-dark-theme]) [class*="_hero"],
+html[data-ana="on"] body:not([data-ds-dark-theme]) [class*="_welcome"] {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.92), 0 0 18px rgba(240, 248, 255, 0.85);
 }
 
 /* 顶栏「对话 / 轨迹」Tab 条：透明无硬块，只留一条发丝冰蓝底边 */
@@ -365,9 +460,9 @@ html[data-ana="on"] header[class*="_header"] > div[class*="_tabs"] {
 
 /* 排队条 QueueDock（用 :has(> [class*="_preview"]) 精确限定，不误伤全宽 GoalBar） */
 html[data-ana="on"] div[class*="_dock"]:has(> [class*="_preview"]) {
-  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 82%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 76%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.28);
+  backdrop-filter: blur(16px) saturate(1.28);
   border: 1px solid var(--ana-hairline);
   border-radius: 12px;
 }
@@ -377,25 +472,32 @@ html[data-ana="on"] [data-variant="think"][data-expanded] [data-open] [data-disc
   background: color-mix(in srgb, var(--ana-accent) 6%, var(--dsw-alias-bg-layer-1));
 }
 
-/* ── 10. 输入框主角工艺：::before 冰霜玻璃 + ::after 1px 冰晶丝绸流光边 ── */
+/* ── 10. 输入框主角工艺：通透液态冰晶玻璃 + ::after 1px 冰晶丝绸流光边 ── */
 html[data-ana="on"] div[class*="_composer"] div[class*="_card"] {
   position: relative;
-  border: 1px solid var(--ana-hairline) !important;
-  border-radius: 16px;
+  border: 1px solid rgba(25, 102, 196, 0.22) !important;
+  border-radius: 18px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 1px 2px rgba(8, 24, 48, 0.12),
-    0 16px 44px -18px rgba(6, 20, 44, 0.24),
-    0 0 36px -14px color-mix(in srgb, var(--ana-accent) 22%, transparent);
-  transition: border-color 220ms ease, box-shadow 240ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 1px 2px rgba(8, 24, 48, 0.08),
+    0 16px 44px -18px rgba(8, 30, 68, 0.2),
+    0 0 34px -14px color-mix(in srgb, var(--ana-accent) 24%, transparent);
+  transition: border-color 220ms ease, box-shadow 240ms ease, background-color 220ms ease;
 }
 
 html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] div[class*="_card"] {
+  border-color: rgba(155, 220, 255, 0.26) !important;
+  text-shadow: 0 1px 4px rgba(3, 10, 24, 0.55);
   box-shadow:
-    inset 0 1px 0 rgba(185, 232, 255, 0.14),
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 18px 48px -18px rgba(0, 6, 18, 0.62),
-    0 0 42px -14px color-mix(in srgb, var(--ana-accent) 30%, transparent);
+    inset 0 1px 0 rgba(215, 244, 255, 0.22),
+    0 1px 2px rgba(0, 0, 0, 0.32),
+    0 18px 48px -18px rgba(2, 8, 22, 0.52),
+    0 0 42px -12px color-mix(in srgb, var(--ana-accent) 32%, transparent);
+}
+
+html[data-ana="on"] div[class*="_composer"] textarea::placeholder {
+  color: var(--dsw-alias-label-secondary) !important;
+  opacity: 0.78 !important;
 }
 
 /* 输入卡玻璃走 ::before（避免破坏 conversation.input.overlay 内 fixed 浮层） */
@@ -406,8 +508,29 @@ html[data-ana="on"] div[class*="_composer"] div[class*="_card"]::before {
   z-index: -1;
   pointer-events: none;
   border-radius: inherit;
-  -webkit-backdrop-filter: blur(18px) saturate(1.26);
-  backdrop-filter: blur(18px) saturate(1.26);
+  -webkit-backdrop-filter: blur(20px) saturate(1.42);
+  backdrop-filter: blur(20px) saturate(1.42);
+}
+
+/* 统一输入框内「+」与胶囊按钮为冰晶玻璃（告别深灰圆点） */
+html[data-ana="on"] div[class*="_composer"] button[class*="_add"] {
+  background: rgba(24, 100, 190, 0.1) !important;
+  border: 1px solid rgba(28, 104, 196, 0.2) !important;
+  transition: background 160ms ease, border-color 160ms ease !important;
+}
+
+html[data-ana="on"] div[class*="_composer"] button[class*="_add"]:hover {
+  background: rgba(24, 100, 190, 0.18) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] button[class*="_add"] {
+  background: rgba(150, 218, 255, 0.12) !important;
+  border: 1px solid rgba(168, 228, 255, 0.24) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_composer"] button[class*="_add"]:hover {
+  background: rgba(150, 218, 255, 0.22) !important;
+  border-color: rgba(168, 228, 255, 0.42) !important;
 }
 
 /* 1px 冰晶丝绸流光边：聚焦 7.5s 单向流转，打字提速 2.4s 泛冰蓝光 */
@@ -463,9 +586,11 @@ html[data-ana-paused="1"] div[class*="_composer"] div[class*="_card"]::after {
 html[data-ana="on"] div[class*="_bubble"] {
   border-radius: 14px;
   border: 1px solid var(--ana-hairline);
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 6px 20px -10px rgba(4, 16, 36, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 24px -12px rgba(4, 16, 36, 0.24);
 }
 
 /* Markdown 代码块：只描外层 .md-code-block，消除内部 pre 双重边框 */

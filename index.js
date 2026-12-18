@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.2.1 — Host side plugin.
+ * dsh-theme-anastasia v1.3.0 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.2.1'
+export const VERSION = '1.3.0'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -104,57 +104,58 @@ export const SCENES = Object.freeze([
 /** Curated one-click style presets. */
 export const PRESETS = Object.freeze({
   balanced: {
-    label: '均衡磨砂',
-    darkSurface: 0.36,
-    lightSurface: 0.56,
-    darkVeil: 0.18,
-    lightVeil: 0.08,
+    label: '通透浑然',
+    darkSurface: 0.12,
+    lightSurface: 0.24,
+    darkVeil: 0.06,
+    lightVeil: 0.04,
     blurPx: 0,
-    panelOpacity: 0.95,
+    panelOpacity: 0.92,
     snowDensity: 0.85,
     auroraIntensity: 0.72,
     parallaxStrength: 0.55,
   },
   readable: {
     label: '清晰阅读',
-    darkSurface: 0.62,
-    lightSurface: 0.78,
-    darkVeil: 0.3,
-    lightVeil: 0.2,
+    darkSurface: 0.42,
+    lightSurface: 0.58,
+    darkVeil: 0.16,
+    lightVeil: 0.12,
     blurPx: 2,
-    panelOpacity: 0.98,
+    panelOpacity: 0.96,
     snowDensity: 0.45,
     auroraIntensity: 0.42,
     parallaxStrength: 0.3,
   },
   immersive: {
-    label: '沉浸赏图',
-    darkSurface: 0.24,
-    lightSurface: 0.44,
-    darkVeil: 0.1,
-    lightVeil: 0.04,
+    label: '极净赏图',
+    darkSurface: 0.02,
+    lightSurface: 0.08,
+    darkVeil: 0,
+    lightVeil: 0,
     blurPx: 0,
-    panelOpacity: 0.92,
-    snowDensity: 1.05,
-    auroraIntensity: 0.88,
+    panelOpacity: 0.88,
+    snowDensity: 1.0,
+    auroraIntensity: 0.85,
     parallaxStrength: 0.8,
   },
 })
 
 export const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 2,
   enabled: true,
   scene: 'palace',
-  rotateMinutes: 0, // 0 = off, or 10 / 30
+  rotateMinutes: 0, // 0 = off, or 10 / 30 / 60
   useCustomMedia: false,
   customMediaFile: '',
   customMediaType: 'image', // 'video' | 'image'
   focusOverride: '', // '' | 'left' | 'center' | 'right'
-  darkSurface: 0.36,
-  lightSurface: 0.56,
-  darkVeil: 0.18,
-  lightVeil: 0.08,
+  darkSurface: 0.12,
+  lightSurface: 0.24,
+  darkVeil: 0.06,
+  lightVeil: 0.04,
   blurPx: 0,
-  panelOpacity: 0.95,
+  panelOpacity: 0.92,
   snowDensity: 0.85,
   auroraIntensity: 0.72,
   parallaxStrength: 0.55,
@@ -206,6 +207,7 @@ const LEGACY_SCENE_MAP = { chess: 'frostblade', throne: 'nocturne' }
 
 function sanitizeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {}
+  const isLegacyV1 = Number(src.schemaVersion || 1) < 2
   const migratedScene = LEGACY_SCENE_MAP[src.scene] || src.scene
   const validScene = SCENES.some((s) => s.id === migratedScene) ? migratedScene : DEFAULT_CONFIG.scene
   const focusOverride = ['left', 'center', 'right', ''].includes(src.focusOverride) ? src.focusOverride : ''
@@ -215,7 +217,10 @@ function sanitizeConfig(raw) {
   const customMediaType = src.customMediaType === 'video' ? 'video' : 'image'
   const rotateRaw = Number(src.rotateMinutes)
   const rotateMinutes = [0, 10, 30, 60].includes(rotateRaw) ? rotateRaw : 0
+  // Upgrade old v1.2 default opacities seamlessly into v1.3 full-bleed glass
+  const legacyDefaultOpacities = isLegacyV1 && Number(src.darkSurface) === 0.36 && Number(src.lightSurface) === 0.56
   return {
+    schemaVersion: 2,
     enabled: typeof src.enabled === 'boolean' ? src.enabled : DEFAULT_CONFIG.enabled,
     scene: validScene,
     rotateMinutes,
@@ -223,10 +228,10 @@ function sanitizeConfig(raw) {
     customMediaFile,
     customMediaType,
     focusOverride,
-    darkSurface: clamp(src.darkSurface, 0.12, 0.95, DEFAULT_CONFIG.darkSurface),
-    lightSurface: clamp(src.lightSurface, 0.25, 0.96, DEFAULT_CONFIG.lightSurface),
-    darkVeil: clamp(src.darkVeil, 0, 0.8, DEFAULT_CONFIG.darkVeil),
-    lightVeil: clamp(src.lightVeil, 0, 0.75, DEFAULT_CONFIG.lightVeil),
+    darkSurface: legacyDefaultOpacities ? DEFAULT_CONFIG.darkSurface : clamp(src.darkSurface, 0, 0.9, DEFAULT_CONFIG.darkSurface),
+    lightSurface: legacyDefaultOpacities ? DEFAULT_CONFIG.lightSurface : clamp(src.lightSurface, 0, 0.92, DEFAULT_CONFIG.lightSurface),
+    darkVeil: legacyDefaultOpacities ? DEFAULT_CONFIG.darkVeil : clamp(src.darkVeil, 0, 0.75, DEFAULT_CONFIG.darkVeil),
+    lightVeil: legacyDefaultOpacities ? DEFAULT_CONFIG.lightVeil : clamp(src.lightVeil, 0, 0.7, DEFAULT_CONFIG.lightVeil),
     blurPx: clamp(src.blurPx, 0, 20, DEFAULT_CONFIG.blurPx),
     panelOpacity: clamp(src.panelOpacity, 0.7, 1, DEFAULT_CONFIG.panelOpacity),
     snowDensity: clamp(src.snowDensity, 0, 1.5, DEFAULT_CONFIG.snowDensity),

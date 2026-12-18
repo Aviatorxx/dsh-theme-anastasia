@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.2.0 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.3.0 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -171,8 +171,8 @@ window.__ModuleLoader__.load({
       var presets = data.presets || {}
 
       var sliders = [
-        { key: 'darkSurface', label: '暗色画布不透明度（至冬极夜）', min: 15, max: 92, unit: '%', scale: 100 },
-        { key: 'lightSurface', label: '亮色画布不透明度（霜雪圣殿）', min: 25, max: 94, unit: '%', scale: 100 },
+        { key: 'darkSurface', label: '暗色画布不透明度（至冬极夜 · 越低越通透）', min: 0, max: 88, unit: '%', scale: 100 },
+        { key: 'lightSurface', label: '亮色画布不透明度（霜雪圣殿 · 越低越通透）', min: 0, max: 90, unit: '%', scale: 100 },
         { key: 'darkVeil', label: '暗色背景压暗遮罩', min: 0, max: 70, unit: '%', scale: 100 },
         { key: 'lightVeil', label: '亮色背景提亮薄纱', min: 0, max: 65, unit: '%', scale: 100 },
         { key: 'blurPx', label: '壁纸背景柔焦模糊', min: 0, max: 16, unit: 'px', scale: 1 },
@@ -201,7 +201,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.2.0') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.3.0') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 打开快捷面板，Alt+V 一键「纯享赏图」隐身界面。'),
           h(
             'div',
