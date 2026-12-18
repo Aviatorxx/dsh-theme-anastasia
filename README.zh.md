@@ -1,8 +1,12 @@
-# 霜冕昭苏 · 冰之女皇安娜丝塔夏动态主题 (`dsh-theme-anastasia`)
+# 霜冕昭苏 · 原神冰神安娜丝塔夏（安娜斯塔夏）动态主题 (`dsh-theme-anastasia`)
+
+[![npm version](https://img.shields.io/npm/v/dsh-theme-anastasia?color=38bdf8)](https://www.npmjs.com/package/dsh-theme-anastasia)
+[![GitHub release](https://img.shields.io/github/v/release/Aviatorxx/dsh-theme-anastasia?color=0ea5e9)](https://github.com/Aviatorxx/dsh-theme-anastasia/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [English](README.md) | 简体中文
 
-为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的《原神》至冬女皇·安娜丝塔夏动态主题插件，零外部运行时依赖，兼容 DSH 0.2.x / 0.3.x。
+为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的《原神》至冬冰之女皇·**安娜丝塔夏（安娜斯塔夏 / Tsaritsa）**动态壁纸与冰晶毛玻璃主题插件，零外部运行时依赖，兼容 DSH 0.2.x / 0.3.x。
 
 ![实机动态预览](assets/previews/live-demo.gif)
 
@@ -15,6 +19,26 @@
 | 纯享赏图模式（`Alt + V`） | 原生设置页（`设置 → 冰神主题`） |
 | :---: | :---: |
 | ![纯享赏图](assets/previews/showcase-mode.webp) | ![设置页](assets/previews/settings-panel.webp) |
+
+## 安装方式
+
+### 1. 通过 npm 一键安装（推荐）
+
+```sh
+dsh plugin --profile web add dsh-theme-anastasia
+```
+
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.2.0`。)*
+
+### 2. 在 DSH 界面中安装
+
+打开 **插件 → 添加插件**（或在 **Plugin Market → Themes** 中搜索 `dsh-theme-anastasia` / `冰神` / `安娜斯塔夏` / `原神`），点击 **安装** 并重启 DSH 即可。
+
+### 3. 通过 GitHub Release 预构建包安装
+
+```sh
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
+```
 
 ## 核心特性
 
@@ -29,22 +53,6 @@
 - **明暗双模安全毛玻璃工艺**：完整定制亮色「霜雪圣殿」与暗色「至冬极夜」`--dsw-*` token；侧栏与输入卡毛玻璃均走 `::before` 伪元素，不破坏内部 `position: fixed` 设置弹窗布局；弹层、代码块与思考折叠头保持高可读性底板。
 - **双控制入口**：右下角冰晶悬浮球（`Alt + A`）、一键「纯享赏图」模式（`Alt + V`）、以及原生 **设置 → 冰神主题** 完整配置页（持久化至 `$DSH_HOME/dsh-theme-anastasia.json`）。
 
-## 安装方式
-
-### 从 GitHub Release 预构建包安装（推荐，无需构建）
-
-```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
-```
-
-### 从 GitHub 源码仓库安装
-
-```sh
-dsh plugin --profile web add github:Aviatorxx/dsh-theme-anastasia
-```
-
-安装完成后重启 `dsh web`（或在插件页点击应用重启）即可生效。
-
 ## 快捷键
 
 - `Alt + A` — 打开/关闭右下角冰神主题快捷控制抽屉
@@ -55,7 +63,7 @@ dsh plugin --profile web add github:Aviatorxx/dsh-theme-anastasia
 
 本插件为**非官方、非商业性质的同人二创主题插件**：
 
-- 《原神》及角色「冰之女皇·安娜丝塔夏」之商标与版权归属米哈游 / HoYoverse（COGNOSPHERE PTE. LTD.）所有。
+- 《原神》及角色「冰之女皇·安娜丝塔夏（安娜斯塔夏）」之商标与版权归属米哈游 / HoYoverse（COGNOSPHERE PTE. LTD.）所有。
 - 内置壁纸素材均搜集自公开壁纸社区（Wallhaven），仅作个人交流与同人美化展示，版权归原作者及版权方所有。
 - 如原作者或版权方认为相关图片存在侵权或需补充署名/移除，请通过 GitHub Issue 联系，我们将第一时间配合处理与替换。
 

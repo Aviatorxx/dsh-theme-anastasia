@@ -1,8 +1,12 @@
 # Anastasya · Cryo Archon Dynamic Theme (`dsh-theme-anastasia`)
 
+[![npm version](https://img.shields.io/npm/v/dsh-theme-anastasia?color=38bdf8)](https://www.npmjs.com/package/dsh-theme-anastasia)
+[![GitHub release](https://img.shields.io/github/v/release/Aviatorxx/dsh-theme-anastasia?color=0ea5e9)](https://github.com/Aviatorxx/dsh-theme-anastasia/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 English | [简体中文](README.zh.md)
 
-A dynamic, zero-dependency theme plugin for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) inspired by **The Tsaritsa (Anastasya Feodorovna Snezhnaya)** from *Genshin Impact*.
+A dynamic live-wallpaper & frosted-glass theme plugin for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) inspired by **The Tsaritsa — Cryo Archon Anastasya (Anastasia) of Snezhnaya** from *Genshin Impact*.
 
 ![Live Demo](assets/previews/live-demo.gif)
 
@@ -16,6 +20,26 @@ A dynamic, zero-dependency theme plugin for [DeepSeek Harness (DSH)](https://git
 | :---: | :---: |
 | ![Showcase Mode](assets/previews/showcase-mode.webp) | ![Settings Panel](assets/previews/settings-panel.webp) |
 
+## Install
+
+### 1. From npm (recommended)
+
+```sh
+dsh plugin --profile web add dsh-theme-anastasia
+```
+
+*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.2.0`.)*
+
+### 2. In DSH Web / Desktop UI
+
+Open **Plugins → Add plugin** (or **Plugin Market → Themes**), search **`dsh-theme-anastasia`** (or `anastasia` / `tsaritsa` / `genshin`), click **Install**, then restart DSH.
+
+### 3. From GitHub Release tarball (no build step)
+
+```sh
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
+```
+
 ## Features
 
 - **4 Built-in 2.5K Scenes with Adaptive Palettes**: *Frost Palace*, *Beyond the Board*, *Sovereign Gaze*, and *Snezhnaya Key Art*. Switching scenes smoothly crossfades wallpapers and updates accent & aurora hues automatically. Optional scene rotation (10 / 30 / 60 min).
@@ -28,22 +52,6 @@ A dynamic, zero-dependency theme plugin for [DeepSeek Harness (DSH)](https://git
   - Pure Showcase mode (**`Alt + V`**, press `Esc` or click to return)
   - Native DSH Settings section (**Settings → 冰神主题**), persisted in `$DSH_HOME/dsh-theme-anastasia.json`.
 
-## Install
-
-### From GitHub Release tarball (recommended, no build step)
-
-```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
-```
-
-### From GitHub repository
-
-```sh
-dsh plugin --profile web add github:Aviatorxx/dsh-theme-anastasia
-```
-
-Restart `dsh web` (or apply restart from the Plugins page) after installing.
-
 ## Shortcuts
 
 - `Alt + A` — Toggle quick cryo control drawer
@@ -54,7 +62,7 @@ Restart `dsh web` (or apply restart from the Plugins page) after installing.
 
 This is an **unofficial, non-commercial fan-made theme plugin** for DeepSeek Harness.
 
-- *Genshin Impact* and the character **The Tsaritsa (Anastasya)** are trademarks and copyrights of HoYoverse / COGNOSPHERE PTE. LTD.
+- *Genshin Impact* and the character **The Tsaritsa (Anastasya / Anastasia)** are trademarks and copyrights of HoYoverse / COGNOSPHERE PTE. LTD.
 - Bundled fan illustrations were sourced from public wallpaper archives (Wallhaven) for non-commercial fan customization. All copyrights belong to their respective artists and rightsholders.
 - If you are an artist or rightsholder and would like any artwork removed or credited differently, please open an issue on this repository and it will be addressed promptly.
 
