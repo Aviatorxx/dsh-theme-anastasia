@@ -28,7 +28,7 @@ A dynamic live-wallpaper & frosted-glass theme plugin for [DeepSeek Harness (DSH
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.2.0`.)*
+*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.2.1`.)*
 
 ### 2. In DSH Web / Desktop UI
 
@@ -37,12 +37,12 @@ Open **Plugins → Add plugin** (or **Plugin Market → Themes**), search **`dsh
 ### 3. From GitHub Release tarball (no build step)
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.1/dsh-theme-anastasia-1.2.1.tgz
 ```
 
 ## Features
 
-- **4 Built-in 2.5K Scenes with Adaptive Palettes**: *Frost Palace*, *Beyond the Board*, *Sovereign Gaze*, and *Snezhnaya Key Art*. Switching scenes smoothly crossfades wallpapers and updates accent & aurora hues automatically. Optional scene rotation (10 / 30 / 60 min).
+- **4 Built-in 2.5K Authentic Scenes with Adaptive Palettes**: *Frost Palace*, *Frostblade Nocturne*, *Astral Rose Window*, and *Snezhnaya Key Art*. Switching scenes smoothly crossfades wallpapers and updates accent & aurora hues automatically. Optional scene rotation (10 / 30 / 60 min).
 - **Custom Looping Video & Animated Wallpaper Upload**: Upload local `.mp4`, `.webm`, `.mov`, `.gif`, `.webp`, `.png`, or `.jpg` files (up to 80 MB) served via HTTP Range `206` streaming routes on the host.
 - **Dual-Canvas 60fps Snow & Vector Cryo Crystals**: Far/mid snow layers on the backdrop canvas and 6-petal vector cryo snowflakes + cursor frost sparks + click ripples on a `pointer-events: none` foreground canvas (`z-index: 40`, above chat surfaces, below modal dialogs). Automatically pauses when the browser tab is hidden and respects `prefers-reduced-motion`.
 - **Living Camera & Reactive Effects**: Subtle Ken Burns drift, damped 3D mouse parallax, top aurora shimmer that accelerates while the agent is streaming, a 1px animated silk border on the focused/typing composer card, typing frost sparks, and a hero-only inscription badge (geometry-checked so it never overlaps the active chat composer).
@@ -63,7 +63,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 This is an **unofficial, non-commercial fan-made theme plugin** for DeepSeek Harness.
 
 - *Genshin Impact* and the character **The Tsaritsa (Anastasya / Anastasia)** are trademarks and copyrights of HoYoverse / COGNOSPHERE PTE. LTD.
-- Bundled fan illustrations were sourced from public wallpaper archives (Wallhaven) for non-commercial fan customization. All copyrights belong to their respective artists and rightsholders.
+- Bundled official promotional art & fan illustrations (`torino_akua`, `sakuramochi1003`) were sourced from public art/wallpaper archives for non-commercial fan customization. All copyrights belong to their respective artists and rightsholders.
 - If you are an artist or rightsholder and would like any artwork removed or credited differently, please open an issue on this repository and it will be addressed promptly.
 
 ## License

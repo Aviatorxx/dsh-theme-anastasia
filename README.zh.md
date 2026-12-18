@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.2.0`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.2.1`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,12 +37,12 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.1/dsh-theme-anastasia-1.2.1.tgz
 ```
 
 ## 核心特性
 
-- **4 套精选 2.5K 超清场景 + 场景自适应色相**：内置「霜冕冰宫」「弈外之弈」「神座俯瞰」「至冬星穹」，支持平滑交叉淡入切换、构图焦点调节、可选定时轮播（10 / 30 / 60 分钟），切换时自动联动强调色与极光色相。
+- **4 套精选 2.5K 角色一致超清场景 + 场景自适应色相**：内置「霜冕冰宫」「霜刃裁夜」「星轮执棋」「至冬星穹」，支持平滑交叉淡入切换、构图焦点调节、可选定时轮播（10 / 30 / 60 分钟），切换时自动联动强调色与极光色相。
 - **自定义动态视频 / 动图壁纸**：支持上传本地 `.mp4 / .webm / .mov / .gif / .webp / .png / .jpg`（上限 80 MB），宿主路由支持 HTTP Range `206` 流式静音无缝循环播放，同时可继续叠加飘雪与极光。
 - **双画布 60fps 三层景深飘雪 & 矢量六角冰晶**：远/中景雪雾位于背景层，近景矢量六角冰晶、光标霜尘与点击微漪位于 `pointer-events: none` 前景层（`z-index: 40`，高于聊天界面、低于弹窗与菜单）；后台切页自动停帧省电，遵循 `prefers-reduced-motion`。
 - **细腻动态小巧思**：
@@ -64,7 +64,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 本插件为**非官方、非商业性质的同人二创主题插件**：
 
 - 《原神》及角色「冰之女皇·安娜丝塔夏（安娜斯塔夏）」之商标与版权归属米哈游 / HoYoverse（COGNOSPHERE PTE. LTD.）所有。
-- 内置壁纸素材均搜集自公开壁纸社区（Wallhaven），仅作个人交流与同人美化展示，版权归原作者及版权方所有。
+- 内置壁纸素材包含 7.3 版本官方宣传图与公开同人画师作品（`torino_akua`、`sakuramochi1003`），仅作个人交流与同人美化展示，版权归原作者及版权方所有。
 - 如原作者或版权方认为相关图片存在侵权或需补充署名/移除，请通过 GitHub Issue 联系，我们将第一时间配合处理与替换。
 
 ## 开源协议

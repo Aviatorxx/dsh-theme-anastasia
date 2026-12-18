@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.2.0 — Host side plugin.
+ * dsh-theme-anastasia v1.2.1 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.2.0'
+export const VERSION = '1.2.1'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -43,42 +43,42 @@ export const SCENES = Object.freeze([
     thumb: `${ASSET_PREFIX}thumbs/palace.webp`,
   },
   {
-    id: 'chess',
-    name: '弈外之弈',
-    enName: 'Beyond the Board',
-    subtitle: '8K精裁 · 棋盘落雪鎏金光影',
-    quote: '棋局之外，执子者亦为雪中所囚',
-    focus: '50% 42%',
+    id: 'frostblade',
+    name: '霜刃裁夜',
+    enName: 'Frostblade Nocturne',
+    subtitle: '7.3官方壁纸 · 星夜冰刃构图',
+    quote: '寒锋划破长夜，霜星自此高悬',
+    focus: '62% 28%',
     palette: {
-      darkAccent: '#8bd0ff',
-      darkAccentSoft: '#f2dfb8',
-      lightAccent: '#1c5ea8',
-      auroraA: 'rgba(130, 204, 255, 0.32)',
-      auroraB: 'rgba(242, 214, 152, 0.22)',
-      auroraC: 'rgba(210, 236, 255, 0.2)',
-      sparkRgb: '220, 236, 255',
+      darkAccent: '#74d6ff',
+      darkAccentSoft: '#bceeff',
+      lightAccent: '#1360c4',
+      auroraA: 'rgba(104, 212, 255, 0.36)',
+      auroraB: 'rgba(138, 174, 255, 0.28)',
+      auroraC: 'rgba(220, 246, 255, 0.24)',
+      sparkRgb: '190, 240, 255',
     },
-    wallpaper: `${ASSET_PREFIX}wallpapers/chess.webp`,
-    thumb: `${ASSET_PREFIX}thumbs/chess.webp`,
+    wallpaper: `${ASSET_PREFIX}wallpapers/frostblade.webp`,
+    thumb: `${ASSET_PREFIX}thumbs/frostblade.webp`,
   },
   {
-    id: 'throne',
-    name: '神座俯瞰',
-    enName: 'Sovereign Gaze',
-    subtitle: '4K厚涂 · 深邃极夜神性压迫感',
-    quote: '冰雪覆尽旧世，唯余冷冽与誓言',
-    focus: '50% 22%',
+    id: 'nocturne',
+    name: '星轮执棋',
+    enName: 'Astral Rose Window',
+    subtitle: '3K精品二创 · 星轮花窗与冰晶棋杖',
+    quote: '星轮流转之下，落子无悔，雪色长明',
+    focus: '32% 30%',
     palette: {
-      darkAccent: '#86c5ff',
-      darkAccentSoft: '#c2c8ff',
+      darkAccent: '#8ec8ff',
+      darkAccentSoft: '#d2d4ff',
       lightAccent: '#2552b8',
-      auroraA: 'rgba(104, 184, 255, 0.36)',
-      auroraB: 'rgba(158, 146, 255, 0.3)',
-      auroraC: 'rgba(195, 234, 255, 0.22)',
-      sparkRgb: '190, 224, 255',
+      auroraA: 'rgba(112, 186, 255, 0.36)',
+      auroraB: 'rgba(162, 146, 255, 0.32)',
+      auroraC: 'rgba(216, 236, 255, 0.22)',
+      sparkRgb: '202, 228, 255',
     },
-    wallpaper: `${ASSET_PREFIX}wallpapers/throne.webp`,
-    thumb: `${ASSET_PREFIX}thumbs/throne.webp`,
+    wallpaper: `${ASSET_PREFIX}wallpapers/nocturne.webp`,
+    thumb: `${ASSET_PREFIX}thumbs/nocturne.webp`,
   },
   {
     id: 'official',
@@ -202,9 +202,12 @@ function clamp(val, min, max, fallback) {
   return Math.min(max, Math.max(min, n))
 }
 
+const LEGACY_SCENE_MAP = { chess: 'frostblade', throne: 'nocturne' }
+
 function sanitizeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {}
-  const validScene = SCENES.some((s) => s.id === src.scene) ? src.scene : DEFAULT_CONFIG.scene
+  const migratedScene = LEGACY_SCENE_MAP[src.scene] || src.scene
+  const validScene = SCENES.some((s) => s.id === migratedScene) ? migratedScene : DEFAULT_CONFIG.scene
   const focusOverride = ['left', 'center', 'right', ''].includes(src.focusOverride) ? src.focusOverride : ''
   const customMediaFile = typeof src.customMediaFile === 'string' && /^[a-zA-Z0-9._-]+$/.test(src.customMediaFile)
     ? src.customMediaFile
