@@ -1,0 +1,64 @@
+# 霜冕昭苏 · 冰之女皇安娜丝塔夏动态主题 (`dsh-theme-anastasia`)
+
+[English](README.md) | 简体中文
+
+为 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) 打造的《原神》至冬女皇·安娜丝塔夏动态主题插件，零外部运行时依赖，兼容 DSH 0.2.x / 0.3.x。
+
+![实机动态预览](assets/previews/live-demo.gif)
+
+## 实机预览
+
+| 至冬极夜（暗色 + 1px 冰晶丝绸输入边） | 霜雪圣殿（亮色模式） |
+| :---: | :---: |
+| ![暗色模式](assets/previews/dark-typing.webp) | ![亮色模式](assets/previews/light-mode.webp) |
+
+| 纯享赏图模式（`Alt + V`） | 原生设置页（`设置 → 冰神主题`） |
+| :---: | :---: |
+| ![纯享赏图](assets/previews/showcase-mode.webp) | ![设置页](assets/previews/settings-panel.webp) |
+
+## 核心特性
+
+- **4 套精选 2.5K 超清场景 + 场景自适应色相**：内置「霜冕冰宫」「弈外之弈」「神座俯瞰」「至冬星穹」，支持平滑交叉淡入切换、构图焦点调节、可选定时轮播（10 / 30 / 60 分钟），切换时自动联动强调色与极光色相。
+- **自定义动态视频 / 动图壁纸**：支持上传本地 `.mp4 / .webm / .mov / .gif / .webp / .png / .jpg`（上限 80 MB），宿主路由支持 HTTP Range `206` 流式静音无缝循环播放，同时可继续叠加飘雪与极光。
+- **双画布 60fps 三层景深飘雪 & 矢量六角冰晶**：远/中景雪雾位于背景层，近景矢量六角冰晶、光标霜尘与点击微漪位于 `pointer-events: none` 前景层（`z-index: 40`，高于聊天界面、低于弹窗与菜单）；后台切页自动停帧省电，遵循 `prefers-reduced-motion`。
+- **细腻动态小巧思**：
+  - 缓慢呼吸运镜（Ken Burns）+ 阻尼 3D 鼠标微视差；
+  - 输入框 1px 冰晶丝绸流光边（聚焦 7.5s 缓行、打字 2.4s 提速 + 光标冰晶星芒）；
+  - AI 流式思考/生成时极光亮度与飘雪速度自动微提呼应；
+  - 空会话首页底部克制浮现「霜冕微语」铭文签（基于真实几何位置判断，进入对话或开启弹窗自动隐身，绝不遮挡输入框）。
+- **明暗双模安全毛玻璃工艺**：完整定制亮色「霜雪圣殿」与暗色「至冬极夜」`--dsw-*` token；侧栏与输入卡毛玻璃均走 `::before` 伪元素，不破坏内部 `position: fixed` 设置弹窗布局；弹层、代码块与思考折叠头保持高可读性底板。
+- **双控制入口**：右下角冰晶悬浮球（`Alt + A`）、一键「纯享赏图」模式（`Alt + V`）、以及原生 **设置 → 冰神主题** 完整配置页（持久化至 `$DSH_HOME/dsh-theme-anastasia.json`）。
+
+## 安装方式
+
+### 从 GitHub Release 预构建包安装（推荐，无需构建）
+
+```sh
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.2.0/dsh-theme-anastasia-1.2.0.tgz
+```
+
+### 从 GitHub 源码仓库安装
+
+```sh
+dsh plugin --profile web add github:Aviatorxx/dsh-theme-anastasia
+```
+
+安装完成后重启 `dsh web`（或在插件页点击应用重启）即可生效。
+
+## 快捷键
+
+- `Alt + A` — 打开/关闭右下角冰神主题快捷控制抽屉
+- `Alt + V` — 进入/退出「纯享赏图」模式（优雅淡出界面欣赏动态壁纸）
+- `Esc` — 退出赏图模式或关闭抽屉
+
+## 素材来源与版权声明
+
+本插件为**非官方、非商业性质的同人二创主题插件**：
+
+- 《原神》及角色「冰之女皇·安娜丝塔夏」之商标与版权归属米哈游 / HoYoverse（COGNOSPHERE PTE. LTD.）所有。
+- 内置壁纸素材均搜集自公开壁纸社区（Wallhaven），仅作个人交流与同人美化展示，版权归原作者及版权方所有。
+- 如原作者或版权方认为相关图片存在侵权或需补充署名/移除，请通过 GitHub Issue 联系，我们将第一时间配合处理与替换。
+
+## 开源协议
+
+插件源代码采用 [MIT](LICENSE) 协议开源。

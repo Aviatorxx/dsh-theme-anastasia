@@ -1,0 +1,437 @@
+/**
+ * dsh-theme-anastasia v1.2.0 — Client Settings Panel (`settings.section` slot).
+ */
+window.__ModuleLoader__.load({
+  id: 'dsh-theme-anastasia',
+  factory: function (require) {
+    var module = { exports: {} }
+    var exports = module.exports
+    var React = require('react')
+    var h = React.createElement
+
+    var CONFIG_URL = '/dsh-theme-anastasia/config.json'
+    var CUSTOM_MEDIA_URL = '/dsh-theme-anastasia/custom-media'
+
+    var C = {
+      label: 'var(--dsw-alias-label-primary)',
+      dim: 'var(--dsw-alias-label-secondary)',
+      border: 'var(--dsw-alias-border-l2)',
+      layer: 'var(--dsw-alias-bg-layer-1)',
+      brand: 'var(--dsw-alias-brand-primary)',
+      ok: 'var(--dsw-alias-state-success-primary)',
+    }
+
+    var S = {
+      wrap: { display: 'flex', flexDirection: 'column', gap: '14px', paddingBottom: '20px' },
+      card: {
+        border: '1px solid ' + C.border,
+        borderRadius: '12px',
+        background: C.layer,
+        padding: '14px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+      },
+      title: { fontSize: '13.5px', fontWeight: 600, color: C.label },
+      sub: { fontSize: '11.5px', color: C.dim, lineHeight: 1.5 },
+      row: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
+      btn: {
+        fontSize: '12px',
+        padding: '5px 11px',
+        borderRadius: '8px',
+        border: '1px solid ' + C.border,
+        background: 'transparent',
+        color: C.label,
+        cursor: 'pointer',
+      },
+      btnActive: {
+        fontSize: '12px',
+        padding: '5px 11px',
+        borderRadius: '8px',
+        border: '1px solid ' + C.brand,
+        background: 'color-mix(in srgb, ' + C.brand + ' 18%, transparent)',
+        color: C.label,
+        fontWeight: 600,
+        cursor: 'pointer',
+      },
+      grid: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+        gap: '10px',
+      },
+      sliderRow: { display: 'flex', flexDirection: 'column', gap: '4px' },
+      sliderHead: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: C.label },
+      range: { width: '100%', accentColor: '#38bdf8', cursor: 'pointer' },
+    }
+
+    function broadcast(payload) {
+      if (!payload) return
+      window.dispatchEvent(new CustomEvent('anastasia:apply', { detail: payload }))
+    }
+
+    function SettingsPage() {
+      var dataState = React.useState(null)
+      var data = dataState[0]
+      var setData = dataState[1]
+      var statusState = React.useState('')
+      var status = statusState[0]
+      var setStatus = statusState[1]
+
+      var load = React.useCallback(function () {
+        fetch(CONFIG_URL, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null })
+          .then(function (payload) { if (payload) setData(payload) })
+          .catch(function () { setStatus('无法读取主题配置') })
+      }, [])
+
+      React.useEffect(function () {
+        load()
+        var onSynced = function (e) { if (e && e.detail) setData(e.detail) }
+        window.addEventListener('anastasia:synced', onSynced)
+        return function () { window.removeEventListener('anastasia:synced', onSynced) }
+      }, [load])
+
+      function update(patch) {
+        if (!data) return
+        var optimistic = Object.assign({}, data, { config: Object.assign({}, data.config, patch) })
+        setData(optimistic)
+        broadcast(optimistic)
+        fetch(CONFIG_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch),
+        })
+          .then(function (r) { return r.ok ? r.json() : null })
+          .then(function (payload) {
+            if (payload) {
+              setData(payload)
+              broadcast(payload)
+            }
+          })
+          .catch(function () { setStatus('保存失败') })
+      }
+
+      function resetDefaults() {
+        setStatus('正在恢复默认…')
+        fetch(CONFIG_URL, { method: 'DELETE' })
+          .then(function (r) { return r.ok ? r.json() : null })
+          .then(function (payload) {
+            if (payload) {
+              setData(payload)
+              broadcast(payload)
+              setStatus('已恢复默认配置')
+            }
+          })
+          .catch(function () { setStatus('恢复失败') })
+      }
+
+      function handleUpload(e) {
+        var file = e.target.files && e.target.files[0]
+        if (!file) return
+        setStatus('正在上传 ' + file.name + ' …')
+        fetch(CUSTOM_MEDIA_URL + '?filename=' + encodeURIComponent(file.name), {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: file,
+        })
+          .then(function (r) { return r.json() })
+          .then(function (payload) {
+            if (payload && payload.error) {
+              setStatus('上传失败：' + payload.error)
+              return
+            }
+            if (payload && payload.config) {
+              setData(payload)
+              broadcast(payload)
+              setStatus('已应用自定义动态素材：' + file.name)
+            }
+          })
+          .catch(function () { setStatus('上传失败') })
+      }
+
+      function clearCustom() {
+        fetch(CUSTOM_MEDIA_URL, { method: 'DELETE' })
+          .then(function (r) { return r.json() })
+          .then(function (payload) {
+            if (payload && payload.config) {
+              setData(payload)
+              broadcast(payload)
+              setStatus('已切回内置冰神壁纸')
+            }
+          })
+          .catch(function () {})
+      }
+
+      if (!data) {
+        return h('div', { style: S.sub }, status || '正在加载冰神主题配置…')
+      }
+
+      var cfg = data.config || {}
+      var scenes = data.scenes || []
+      var presets = data.presets || {}
+
+      var sliders = [
+        { key: 'darkSurface', label: '暗色画布不透明度（至冬极夜）', min: 15, max: 92, unit: '%', scale: 100 },
+        { key: 'lightSurface', label: '亮色画布不透明度（霜雪圣殿）', min: 25, max: 94, unit: '%', scale: 100 },
+        { key: 'darkVeil', label: '暗色背景压暗遮罩', min: 0, max: 70, unit: '%', scale: 100 },
+        { key: 'lightVeil', label: '亮色背景提亮薄纱', min: 0, max: 65, unit: '%', scale: 100 },
+        { key: 'blurPx', label: '壁纸背景柔焦模糊', min: 0, max: 16, unit: 'px', scale: 1 },
+        { key: 'panelOpacity', label: '弹层 / 设置页不透明度（推荐 ≥92%）', min: 75, max: 100, unit: '%', scale: 100 },
+        { key: 'snowDensity', label: '三层景深飘雪 & 六角冰晶密度', min: 0, max: 150, unit: '%', scale: 100 },
+        { key: 'auroraIntensity', label: '至冬极光流光强度', min: 0, max: 120, unit: '%', scale: 100 },
+        { key: 'parallaxStrength', label: '3D 鼠标微视差幅度', min: 0, max: 120, unit: '%', scale: 100 },
+      ]
+
+      var toggles = [
+        { key: 'kenBurns', label: '缓慢呼吸运镜' },
+        { key: 'cursorFrost', label: '光标霜尘星屑' },
+        { key: 'typingSparks', label: '打字微冰晶星芒' },
+        { key: 'clickRipple', label: '点击冰花微漪' },
+        { key: 'heroQuote', label: '空页霜冕微语' },
+        { key: 'agentPulse', label: 'AI思考极光加速' },
+        { key: 'bootCurtain', label: '首次解冻入场幕' },
+        { key: 'floatingOrb', label: '右下角快捷球 (Alt+A)' },
+        { key: 'paused', label: '暂停全部动效' },
+      ]
+
+      return h(
+        'div',
+        { style: S.wrap },
+
+        h(
+          'div',
+          { style: S.card },
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.2.0') + ')'),
+          h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 打开快捷面板，Alt+V 一键「纯享赏图」隐身界面。'),
+          h(
+            'div',
+            { style: S.row },
+            h(
+              'button',
+              {
+                style: cfg.enabled ? S.btnActive : S.btn,
+                onClick: function () { update({ enabled: !cfg.enabled }) },
+              },
+              cfg.enabled ? '主题已启用 · 点击停用' : '主题已停用 · 点击启用',
+            ),
+            Object.keys(presets).map(function (pk) {
+              var pr = presets[pk]
+              return h(
+                'button',
+                {
+                  key: pk,
+                  style: S.btn,
+                  onClick: function () {
+                    var copy = Object.assign({}, pr)
+                    delete copy.label
+                    update(copy)
+                    setStatus('已切换预设：' + pr.label)
+                  },
+                },
+                '预设：' + pr.label,
+              )
+            }),
+            h('button', { style: S.btn, onClick: resetDefaults }, '恢复默认'),
+          ),
+          status ? h('div', { style: { fontSize: '11.5px', color: C.ok } }, status) : null,
+        ),
+
+        h(
+          'div',
+          { style: S.card },
+          h('div', { style: S.title }, '内置超清壁纸场景（自动联动场景色相与极光）'),
+          h(
+            'div',
+            { style: S.grid },
+            scenes.map(function (sc) {
+              var selected = !cfg.useCustomMedia && cfg.scene === sc.id
+              return h(
+                'div',
+                {
+                  key: sc.id,
+                  onClick: function () { update({ scene: sc.id, useCustomMedia: false }) },
+                  style: {
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    border: selected ? '2px solid #38bdf8' : '1px solid ' + C.border,
+                    boxShadow: selected ? '0 0 0 2px rgba(56,189,248,0.22)' : 'none',
+                  },
+                },
+                h('img', {
+                  src: sc.thumb,
+                  alt: sc.name,
+                  style: { width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' },
+                }),
+                h(
+                  'div',
+                  { style: { padding: '7px 9px' } },
+                  h('div', { style: { fontSize: '12.5px', fontWeight: 600, color: C.label } }, sc.name),
+                  h('div', { style: { fontSize: '11px', color: C.dim, marginTop: '2px' } }, sc.subtitle),
+                ),
+              )
+            }),
+          ),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '构图焦点：'),
+            [
+              { v: '', t: '场景默认' },
+              { v: 'left', t: '偏左' },
+              { v: 'center', t: '居中' },
+              { v: 'right', t: '偏右（避开侧栏）' },
+            ].map(function (opt) {
+              return h(
+                'button',
+                {
+                  key: opt.v || 'auto',
+                  style: (cfg.focusOverride || '') === opt.v ? S.btnActive : S.btn,
+                  onClick: function () { update({ focusOverride: opt.v }) },
+                },
+                opt.t,
+              )
+            }),
+          ),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '定时轮播：'),
+            [
+              { v: 0, t: '关闭' },
+              { v: 10, t: '每 10 分钟' },
+              { v: 30, t: '每 30 分钟' },
+              { v: 60, t: '每 60 分钟' },
+            ].map(function (opt) {
+              return h(
+                'button',
+                {
+                  key: String(opt.v),
+                  style: Number(cfg.rotateMinutes || 0) === opt.v ? S.btnActive : S.btn,
+                  onClick: function () { update({ rotateMinutes: opt.v }) },
+                },
+                opt.t,
+              )
+            }),
+          ),
+        ),
+
+        h(
+          'div',
+          { style: S.card },
+          h('div', { style: S.title }, '自定义动态视频 / 动图壁纸'),
+          h('div', { style: S.sub }, '支持上传 MP4 / WebM / MOV 循环视频（自动静音无缝循环）或 GIF / WebP / PNG / JPG，上限 80MB，同时叠加飘雪与极光特效。'),
+          h(
+            'div',
+            { style: S.row },
+            h(
+              'label',
+              { style: Object.assign({}, S.btnActive, { display: 'inline-block' }) },
+              '选择本地视频 / 动图…',
+              h('input', {
+                type: 'file',
+                accept: 'video/mp4,video/webm,video/quicktime,image/gif,image/webp,image/png,image/jpeg',
+                style: { display: 'none' },
+                onChange: handleUpload,
+              }),
+            ),
+            cfg.customMediaFile
+              ? h(
+                  'button',
+                  {
+                    style: cfg.useCustomMedia ? S.btnActive : S.btn,
+                    onClick: function () { update({ useCustomMedia: !cfg.useCustomMedia }) },
+                  },
+                  cfg.useCustomMedia ? '正在使用自定义素材' : '切换到已上传素材',
+                )
+              : null,
+            cfg.customMediaFile
+              ? h('button', { style: S.btn, onClick: clearCustom }, '删除自定义素材')
+              : null,
+          ),
+        ),
+
+        h(
+          'div',
+          { style: S.card },
+          h('div', { style: S.title }, '透明度、飘雪与极光细调'),
+          sliders.map(function (item) {
+            var raw = Number(cfg[item.key])
+            var shown = Math.round((Number.isFinite(raw) ? raw : 0) * item.scale)
+            return h(
+              'div',
+              { key: item.key, style: S.sliderRow },
+              h(
+                'div',
+                { style: S.sliderHead },
+                h('span', null, item.label),
+                h('span', { style: { color: C.dim } }, shown + item.unit),
+              ),
+              h('input', {
+                type: 'range',
+                min: item.min,
+                max: item.max,
+                step: 1,
+                value: shown,
+                style: S.range,
+                onChange: function (e) {
+                  var p = {}
+                  p[item.key] = Number(e.target.value) / item.scale
+                  update(p)
+                },
+              }),
+            )
+          }),
+        ),
+
+        h(
+          'div',
+          { style: S.card },
+          h('div', { style: S.title }, '细节动效与小巧思开关'),
+          h(
+            'div',
+            { style: S.row },
+            toggles.map(function (tg) {
+              var on = Boolean(cfg[tg.key])
+              return h(
+                'button',
+                {
+                  key: tg.key,
+                  style: on ? S.btnActive : S.btn,
+                  onClick: function () {
+                    var p = {}
+                    p[tg.key] = !on
+                    update(p)
+                  },
+                },
+                (on ? '✓ ' : '') + tg.label,
+              )
+            }),
+          ),
+        ),
+      )
+    }
+
+    function apply(ctx) {
+      window.__DSH_ANASTASIA_CLIENT__ = 'applied'
+      ctx.slots.inject('settings.section', function () {
+        window.__DSH_ANASTASIA_CLIENT__ = 'slot-registered'
+        return ctx.slots.register(
+          {
+            name: 'settings.section',
+            id: 'theme-anastasia',
+            order: 22,
+            label: function () {
+              return '冰神主题'
+            },
+          },
+          SettingsPage,
+        )
+      })
+    }
+
+    exports.apply = apply
+    exports.inject = ['slots']
+    return module.exports
+  },
+})

@@ -1,0 +1,71 @@
+{
+  "name": "dsh-theme-anastasia",
+  "version": "1.2.0",
+  "description": "Dynamic Genshin Impact Tsaritsa (Anastasya) theme for DeepSeek Harness: 4 HD scenes with per-scene adaptive palettes, custom MP4/WebM/GIF video wallpapers, dual-canvas 60fps depth snow & cryo crystals, aurora shimmer, 3D mouse parallax, 1px silk composer halo, and native light/dark frosted glass.",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "author": "Aviatorxx",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aviatorxx/dsh-theme-anastasia.git"
+  },
+  "homepage": "https://github.com/Aviatorxx/dsh-theme-anastasia#readme",
+  "bugs": {
+    "url": "https://github.com/Aviatorxx/dsh-theme-anastasia/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale",
+    "runtime",
+    "assets/wallpapers",
+    "assets/thumbs",
+    "assets/icon-180.png",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-theme",
+    "deepseek-harness",
+    "theme",
+    "skin",
+    "wallpaper",
+    "genshin",
+    "anastasia",
+    "tsaritsa",
+    "cryo"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime"
+      ]
+    }
+  }
+}

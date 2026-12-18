@@ -1,0 +1,4 @@
+# dsh-theme-anastasia bundle patch layer
+- insert:
+    - id: theme-anastasia
+      name: dsh-theme-anastasia
