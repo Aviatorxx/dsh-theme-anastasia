@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.3.0`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.4.0`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,7 +37,7 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.3.0/dsh-theme-anastasia-1.3.0.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.4.0/dsh-theme-anastasia-1.4.0.tgz
 ```
 
 ## 核心特性
@@ -45,19 +45,24 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 - **4 套精选 2.5K 角色一致超清场景 + 场景自适应色相**：内置「霜冕冰宫」「霜刃裁夜」「星轮执棋」「至冬星穹」，支持平滑交叉淡入切换、构图焦点调节、可选定时轮播（10 / 30 / 60 分钟），切换时自动联动强调色与极光色相。
 - **自定义动态视频 / 动图壁纸**：支持上传本地 `.mp4 / .webm / .mov / .gif / .webp / .png / .jpg`（上限 80 MB），宿主路由支持 HTTP Range `206` 流式静音无缝循环播放，同时可继续叠加飘雪与极光。
 - **双画布 60fps 三层景深飘雪 & 矢量六角冰晶**：远/中景雪雾位于背景层，近景矢量六角冰晶、光标霜尘与点击微漪位于 `pointer-events: none` 前景层（`z-index: 40`，高于聊天界面、低于弹窗与菜单）；后台切页自动停帧省电，遵循 `prefers-reduced-motion`。
-- **细腻动态小巧思**：
+- **细腻动态小巧思 & 皇室冰冠装饰**：
   - 缓慢呼吸运镜（Ken Burns）+ 阻尼 3D 鼠标微视差；
+  - 输入框顶部精致 **至冬皇室冰冠纹饰** + 视口四角微光霜纹 + 冰晶浏览器标签图标（均可一键开关）；
   - 输入框 1px 冰晶丝绸流光边（聚焦 7.5s 缓行、打字 2.4s 提速 + 光标冰晶星芒）；
-  - AI 流式思考/生成时极光亮度与飘雪速度自动微提呼应；
-  - 空会话首页底部克制浮现「霜冕微语」铭文签（基于真实几何位置判断，进入对话或开启弹窗自动隐身，绝不遮挡输入框）。
-- **全屏浑然一体液态冰晶玻璃（明暗双模）**：彻底消除侧栏与主画布的多层叠加黑墙与灰块按钮，壁纸从最左侧至最右侧全幅贯通；侧栏、`New Session` 按钮、液态玻璃输入卡、`+` 按钮与对话气泡统一通透磨砂语言，支持画布不透明度一路调至 `0%`（内置「通透浑然 / 清晰阅读 / 极净赏图」三档预设）；侧栏与输入卡毛玻璃均走 `::before` 伪元素，绝不破坏内部 `position: fixed` 设置弹窗布局。
-- **双控制入口**：右下角冰晶悬浮球（`Alt + A`）、一键「纯享赏图」模式（`Alt + V`）、以及原生 **设置 → 冰神主题** 完整配置页（持久化至 `$DSH_HOME/dsh-theme-anastasia.json`）。
+  - AI 流式思考/生成时极光亮度、飘雪速度与思考过程行冰蓝流光同步呼应；
+  - 空会话首页底部「霜冕微语」铭文签**支持随时关闭**（悬停直接点 `×`、快捷面板一键「底部铭文:开/关」或设置页开关）。
+- **全屏浑然一体液态冰晶玻璃 & 三档玻璃质感（明暗双模）**：彻底消除侧栏与主画布的多层叠暗黑墙与灰块按钮，壁纸全幅贯通；支持 **「液态冰晶 / 霜雾磨砂 / 极净通透」** 三种玻璃材质切换、画布不透明度低至 `0%`、壁纸画面亮度 `65%–125%` 独立细调；侧栏与输入卡毛玻璃均走 `::before` 伪元素，绝不破坏内部 `position: fixed` 设置弹窗布局。
+- **双原生入口 + 隐私保护 + 配置分享**：
+  - 侧栏底部原生 **`❄ 冰神主题`** 快捷入口（就近弹出左下角面板）与右下角冰晶悬浮球（`Alt + A`）；
+  - **一键隐私模糊（`Alt + P`）**：截图或录屏时柔和模糊侧栏工作区与会话名称，鼠标悬停即自动恢复清晰；
+  - 一键「纯享赏图」模式（`Alt + V`）、原生 **设置 → 冰神主题** 完整配置页与 **JSON 配置导出/导入**（持久化至 `$DSH_HOME/dsh-theme-anastasia.json`）。
 
 ## 快捷键
 
-- `Alt + A` — 打开/关闭右下角冰神主题快捷控制抽屉
+- `Alt + A` — 打开/关闭冰神主题快捷控制面板
 - `Alt + V` — 进入/退出「纯享赏图」模式（优雅淡出界面欣赏动态壁纸）
-- `Esc` — 退出赏图模式或关闭抽屉
+- `Alt + P` — 开启/关闭隐私模糊模式（保护侧栏工作区与会话名）
+- `Esc` — 退出赏图模式或关闭面板
 
 ## 素材来源与版权声明
 

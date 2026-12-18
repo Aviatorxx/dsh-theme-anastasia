@@ -28,7 +28,7 @@ A dynamic live-wallpaper & frosted-glass theme plugin for [DeepSeek Harness (DSH
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.3.0`.)*
+*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.4.0`.)*
 
 ### 2. In DSH Web / Desktop UI
 
@@ -37,7 +37,7 @@ Open **Plugins → Add plugin** (or **Plugin Market → Themes**), search **`dsh
 ### 3. From GitHub Release tarball (no build step)
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.3.0/dsh-theme-anastasia-1.3.0.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.4.0/dsh-theme-anastasia-1.4.0.tgz
 ```
 
 ## Features
@@ -45,17 +45,19 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 - **4 Built-in 2.5K Authentic Scenes with Adaptive Palettes**: *Frost Palace*, *Frostblade Nocturne*, *Astral Rose Window*, and *Snezhnaya Key Art*. Switching scenes smoothly crossfades wallpapers and updates accent & aurora hues automatically. Optional scene rotation (10 / 30 / 60 min).
 - **Custom Looping Video & Animated Wallpaper Upload**: Upload local `.mp4`, `.webm`, `.mov`, `.gif`, `.webp`, `.png`, or `.jpg` files (up to 80 MB) served via HTTP Range `206` streaming routes on the host.
 - **Dual-Canvas 60fps Snow & Vector Cryo Crystals**: Far/mid snow layers on the backdrop canvas and 6-petal vector cryo snowflakes + cursor frost sparks + click ripples on a `pointer-events: none` foreground canvas (`z-index: 40`, above chat surfaces, below modal dialogs). Automatically pauses when the browser tab is hidden and respects `prefers-reduced-motion`.
-- **Living Camera & Reactive Effects**: Subtle Ken Burns drift, damped 3D mouse parallax, top aurora shimmer that accelerates while the agent is streaming, a 1px animated silk border on the focused/typing composer card, typing frost sparks, and a hero-only inscription badge (geometry-checked so it never overlaps the active chat composer).
-- **Unified Full-Bleed Cryo Glass (Light & Dark)**: Zero opaque sidebar cutout or multi-layer haze — the live artwork flows edge-to-edge behind a single whisper-thin frosted sidebar, liquid-glass composer card, translucent `New Session` / `+` buttons, and frosted chat bubbles. Full `--dsw-*` token overrides with `::before` glass mounting so `position: fixed` Settings modals are never trapped.
-- **Two Control Surfaces**:
-  - Floating cryo orb + quick drawer (**`Alt + A`**)
+- **Living Camera, Royal Ornaments & Reactive Effects**: Subtle Ken Burns drift, damped 3D mouse parallax, optional **Snezhnaya Cryo Crown crest** atop the composer + 4-corner frost filigree + custom Cryo SVG favicon, aurora & thinking-row cryo shimmer during AI streaming, 1px silk border on focused/typing composer, typing sparks, and a **dismissible** hero inscription quote (click `×` on hover or toggle off in the quick drawer / Settings).
+- **Unified Full-Bleed Cryo Glass & 3 Glass Materials**: Zero opaque sidebar cutout or multi-layer haze — switch between **Liquid Crystal**, **Frosted Mist**, and **Pure Clear** glass finishes, tune surface opacity down to `0%` and wallpaper brightness (`65%–125%`), and keep `position: fixed` Settings modals 100% intact via `::before` glass mounting.
+- **Native Sidebar Trigger, Privacy Blur & Shareable Config**:
+  - Native sidebar-footer **`❄ 冰神主题`** button popping up a sleek bottom-left control popover, alongside the floating cryo orb (**`Alt + A`**)
+  - One-click **Privacy Blur Mode (`Alt + P`)** softly blurs sidebar workspace & session names for screenshots / screen sharing (unblurs on hover)
   - Pure Showcase mode (**`Alt + V`**, press `Esc` or click to return)
-  - Native DSH Settings section (**Settings → 冰神主题**), persisted in `$DSH_HOME/dsh-theme-anastasia.json`.
+  - Native DSH Settings section (**Settings → 冰神主题**) with JSON config **Export / Import**, persisted in `$DSH_HOME/dsh-theme-anastasia.json`.
 
 ## Shortcuts
 
 - `Alt + A` — Toggle quick cryo control drawer
 - `Alt + V` — Toggle Pure Showcase mode (fade UI out to admire the live scene)
+- `Alt + P` — Toggle Privacy Blur mode (blur sidebar workspace & session names)
 - `Esc` — Exit Showcase mode or close the drawer
 
 ## Artwork Attribution & Disclaimer

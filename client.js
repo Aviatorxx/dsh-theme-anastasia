@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.3.0 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.4.0 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -175,24 +175,63 @@ window.__ModuleLoader__.load({
         { key: 'lightSurface', label: '亮色画布不透明度（霜雪圣殿 · 越低越通透）', min: 0, max: 90, unit: '%', scale: 100 },
         { key: 'darkVeil', label: '暗色背景压暗遮罩', min: 0, max: 70, unit: '%', scale: 100 },
         { key: 'lightVeil', label: '亮色背景提亮薄纱', min: 0, max: 65, unit: '%', scale: 100 },
+        { key: 'bgBrightness', label: '壁纸画面亮度调节', min: 65, max: 125, unit: '%', scale: 100 },
         { key: 'blurPx', label: '壁纸背景柔焦模糊', min: 0, max: 16, unit: 'px', scale: 1 },
-        { key: 'panelOpacity', label: '弹层 / 设置页不透明度（推荐 ≥92%）', min: 75, max: 100, unit: '%', scale: 100 },
+        { key: 'panelOpacity', label: '弹层 / 设置页不透明度（推荐 ≥90%）', min: 75, max: 100, unit: '%', scale: 100 },
         { key: 'snowDensity', label: '三层景深飘雪 & 六角冰晶密度', min: 0, max: 150, unit: '%', scale: 100 },
         { key: 'auroraIntensity', label: '至冬极光流光强度', min: 0, max: 120, unit: '%', scale: 100 },
         { key: 'parallaxStrength', label: '3D 鼠标微视差幅度', min: 0, max: 120, unit: '%', scale: 100 },
       ]
 
       var toggles = [
+        { key: 'heroQuote', label: '空页底部铭文（可关闭）' },
+        { key: 'crownOrnament', label: '至冬冰冠与四角霜纹装饰' },
+        { key: 'sidebarTrigger', label: '侧栏底部快捷入口' },
+        { key: 'privacyBlur', label: '隐私模糊工作区名 (Alt+P)' },
+        { key: 'customFavicon', label: '冰晶浏览器标签图标' },
         { key: 'kenBurns', label: '缓慢呼吸运镜' },
         { key: 'cursorFrost', label: '光标霜尘星屑' },
         { key: 'typingSparks', label: '打字微冰晶星芒' },
         { key: 'clickRipple', label: '点击冰花微漪' },
-        { key: 'heroQuote', label: '空页霜冕微语' },
-        { key: 'agentPulse', label: 'AI思考极光加速' },
+        { key: 'agentPulse', label: 'AI思考极光与思考行流光' },
         { key: 'bootCurtain', label: '首次解冻入场幕' },
         { key: 'floatingOrb', label: '右下角快捷球 (Alt+A)' },
         { key: 'paused', label: '暂停全部动效' },
       ]
+
+      function exportJson() {
+        try {
+          var blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' })
+          var a = document.createElement('a')
+          a.href = URL.createObjectURL(blob)
+          a.download = 'dsh-theme-anastasia-config.json'
+          a.click()
+          setTimeout(function () { URL.revokeObjectURL(a.href) }, 2000)
+          setStatus('已导出当前配置 JSON')
+        } catch (_) {
+          setStatus('导出失败')
+        }
+      }
+
+      function importJson(e) {
+        var file = e.target.files && e.target.files[0]
+        if (!file) return
+        var reader = new FileReader()
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(String(reader.result || '{}'))
+            if (parsed && typeof parsed === 'object') {
+              delete parsed.customMediaFile
+              delete parsed.useCustomMedia
+              update(parsed)
+              setStatus('已导入配置并实时生效')
+            }
+          } catch (_) {
+            setStatus('配置文件格式无效')
+          }
+        }
+        reader.readAsText(file)
+      }
 
       return h(
         'div',
@@ -201,8 +240,8 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.3.0') + ')'),
-          h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 打开快捷面板，Alt+V 一键「纯享赏图」隐身界面。'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.4.0') + ')'),
+          h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
             { style: S.row },
@@ -232,6 +271,33 @@ window.__ModuleLoader__.load({
               )
             }),
             h('button', { style: S.btn, onClick: resetDefaults }, '恢复默认'),
+            h('button', { style: S.btn, onClick: exportJson }, '导出配置'),
+            h(
+              'label',
+              { style: Object.assign({}, S.btn, { display: 'inline-block' }) },
+              '导入配置',
+              h('input', { type: 'file', accept: 'application/json', style: { display: 'none' }, onChange: importJson }),
+            ),
+          ),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '玻璃质感：'),
+            [
+              { id: 'liquid', label: '液态冰晶' },
+              { id: 'frosted', label: '霜雾磨砂' },
+              { id: 'clear', label: '极净通透' },
+            ].map(function (g) {
+              return h(
+                'button',
+                {
+                  key: g.id,
+                  style: (cfg.glassStyle || 'liquid') === g.id ? S.btnActive : S.btn,
+                  onClick: function () { update({ glassStyle: g.id }) },
+                },
+                g.label,
+              )
+            }),
           ),
           status ? h('div', { style: { fontSize: '11.5px', color: C.ok } }, status) : null,
         ),

@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.3.0 — Browser live visual engine.
+ * dsh-theme-anastasia v1.4.0 — Browser live visual engine.
  *
  * Highlights:
  *  - Per-scene adaptive Cryo palette & aurora hue sync
@@ -16,7 +16,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.3.0',
+    version: BOOT.version || '1.4.0',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -28,6 +28,7 @@
     activeImgSlot: 0,
     currentMediaKey: '',
     drawerOpen: false,
+    drawerAnchor: 'orb', // 'orb' | 'sidebar'
     showcase: false,
     thinking: false,
     visible: !document.hidden,
@@ -53,6 +54,50 @@
     '<polygon points="32,22 40,32 32,42 24,32" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.8"/>' +
     '<circle cx="32" cy="32" r="2.8" fill="currentColor"/>' +
     '</svg>'
+
+  var CREST_SVG =
+    '<svg viewBox="0 0 180 24" width="144" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M12 13 C36 13, 56 12, 74 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-opacity="0.55"/>' +
+    '<path d="M168 13 C144 13, 124 12, 106 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-opacity="0.55"/>' +
+    '<path d="M46 13 L56 9 L66 13" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.6"/>' +
+    '<path d="M134 13 L124 9 L114 13" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.6"/>' +
+    '<polygon points="90,2 95,11 90,20 85,11" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.25"/>' +
+    '<polygon points="79,11 85,8.5 85,13.5" fill="currentColor" fill-opacity="0.65"/>' +
+    '<polygon points="101,11 95,8.5 95,13.5" fill="currentColor" fill-opacity="0.65"/>' +
+    '<circle cx="90" cy="11" r="2" fill="currentColor"/>' +
+    '<circle cx="34" cy="13" r="1.2" fill="currentColor" fill-opacity="0.7"/>' +
+    '<circle cx="146" cy="13" r="1.2" fill="currentColor" fill-opacity="0.7"/>' +
+    '</svg>'
+
+  var FAVICON_DATA_URI =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<defs><radialGradient id="g" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#b8eeff"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0a254d"/></radialGradient></defs>' +
+      '<rect width="64" height="64" rx="16" fill="url(#g)"/>' +
+      '<g stroke="#ffffff" stroke-width="3" stroke-linecap="round">' +
+      '<line x1="32" y1="10" x2="32" y2="54"/><line x1="13" y1="21" x2="51" y2="43"/><line x1="51" y1="21" x2="13" y2="43"/>' +
+      '</g><polygon points="32,22 40,32 32,42 24,32" fill="#e6f7ff" fill-opacity="0.85"/></svg>'
+    )
+  var originalFaviconHref = null
+
+  function syncFavicon(enabled) {
+    try {
+      var link = document.querySelector('link[rel*="icon"]')
+      if (enabled) {
+        if (!link) {
+          link = document.createElement('link')
+          link.rel = 'icon'
+          document.head.appendChild(link)
+        }
+        if (originalFaviconHref === null) originalFaviconHref = link.getAttribute('href') || ''
+        if (link.getAttribute('href') !== FAVICON_DATA_URI) link.setAttribute('href', FAVICON_DATA_URI)
+      } else if (originalFaviconHref !== null && link) {
+        if (originalFaviconHref) link.setAttribute('href', originalFaviconHref)
+        else link.removeAttribute('href')
+      }
+    } catch (_) {}
+  }
 
   function getScene(id) {
     for (var i = 0; i < state.scenes.length; i++) {
@@ -80,7 +125,10 @@
   var orbEl = null
   var drawerEl = null
   var quoteEl = null
+  var quoteTextEl = null
   var showcaseTipEl = null
+  var sidebarBtnEl = null
+  var crestEl = null
 
   function applyTokens(cfg) {
     if (!cfg.enabled) {
@@ -90,10 +138,15 @@
       root.removeAttribute('data-ana-thinking')
       root.removeAttribute('data-ana-typing')
       root.removeAttribute('data-ana-showcase')
+      root.removeAttribute('data-ana-glass')
+      root.removeAttribute('data-ana-ornament')
+      root.removeAttribute('data-ana-privacy')
       if (backdropEl) backdropEl.style.display = 'none'
       if (fgCanvasEl) fgCanvasEl.style.display = 'none'
       if (orbEl) orbEl.setAttribute('data-hidden', '1')
+      if (sidebarBtnEl) sidebarBtnEl.setAttribute('data-hidden', '1')
       if (quoteEl) quoteEl.setAttribute('data-visible', '0')
+      syncFavicon(false)
       return
     }
 
@@ -104,6 +157,10 @@
     root.setAttribute('data-ana', 'on')
     root.setAttribute('data-ana-kb', cfg.kenBurns ? '1' : '0')
     root.setAttribute('data-ana-paused', cfg.paused ? '1' : '0')
+    root.setAttribute('data-ana-glass', cfg.glassStyle || 'liquid')
+    root.setAttribute('data-ana-ornament', cfg.crownOrnament === false ? '0' : '1')
+    root.setAttribute('data-ana-privacy', cfg.privacyBlur ? '1' : '0')
+    syncFavicon(cfg.customFavicon !== false)
 
     var dSurface = Number(cfg.darkSurface)
     var lSurface = Number(cfg.lightSurface)
@@ -113,6 +170,8 @@
     var p1 = Math.max(0.7, Math.min(1, p - 0.01))
     var p2 = Math.max(0.72, Math.min(1, p + 0.01))
     var p3 = Math.max(0.74, Math.min(1, p + 0.03))
+    var bri = Number(cfg.bgBrightness)
+    if (!Number.isFinite(bri)) bri = 1
 
     root.style.setProperty('--ana-d-surface', dSurface.toFixed(3))
     root.style.setProperty('--ana-d-sidebar', dSidebar.toFixed(3))
@@ -120,6 +179,7 @@
     root.style.setProperty('--ana-l-sidebar', lSidebar.toFixed(3))
     root.style.setProperty('--ana-d-veil', Number(cfg.darkVeil).toFixed(3))
     root.style.setProperty('--ana-l-veil', Number(cfg.lightVeil).toFixed(3))
+    root.style.setProperty('--ana-brightness', bri.toFixed(3))
     root.style.setProperty('--ana-blur', Math.round(Number(cfg.blurPx) || 0) + 'px')
     root.style.setProperty('--ana-panel-1', p1.toFixed(3))
     root.style.setProperty('--ana-panel-2', p2.toFixed(3))
@@ -141,8 +201,17 @@
       if (cfg.floatingOrb === false) orbEl.setAttribute('data-hidden', '1')
       else orbEl.removeAttribute('data-hidden')
     }
-    if (quoteEl) {
-      quoteEl.textContent = '❄  ' + (scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明') + '  ❄'
+    if (sidebarBtnEl) {
+      if (cfg.sidebarTrigger === false) sidebarBtnEl.setAttribute('data-hidden', '1')
+      else sidebarBtnEl.removeAttribute('data-hidden')
+      var sbScene = sidebarBtnEl.querySelector('.ana-sb-scene')
+      if (sbScene) sbScene.textContent = cfg.useCustomMedia ? '自定义' : scene.name
+    }
+    if (quoteTextEl) {
+      quoteTextEl.textContent = '❄  ' + (scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明') + '  ❄'
+    }
+    if (quoteEl && !cfg.heroQuote) {
+      quoteEl.setAttribute('data-visible', '0')
     }
     syncRotationTimer()
   }
@@ -555,6 +624,54 @@
       }
       quoteEl.setAttribute('data-visible', showQuote ? '1' : '0')
     }
+
+    // Mount subtle royal Cryo Crown crest on composer card (survives React remounts)
+    try {
+      var composerCard = document.querySelector('div[class*="_composer"] div[class*="_card"]')
+      if (composerCard && state.config.crownOrnament !== false) {
+        if (!crestEl) {
+          crestEl = document.createElement('div')
+          crestEl.id = 'anastasia-composer-crest'
+          crestEl.setAttribute('aria-hidden', 'true')
+          crestEl.innerHTML = CREST_SVG
+        }
+        if (crestEl.parentElement !== composerCard) {
+          composerCard.appendChild(crestEl)
+        }
+      } else if (crestEl && crestEl.parentNode) {
+        crestEl.parentNode.removeChild(crestEl)
+      }
+    } catch (_) {}
+
+    // Mount native Sidebar-Footer quick trigger right above footer/More (open-sea pattern)
+    try {
+      var sbRoot = document.querySelector('[class*="_sidebarCol"] [class*="_root"]') || document.querySelector('[class*="_sidebarCol"]')
+      if (sbRoot && state.config.sidebarTrigger !== false) {
+        if (!sidebarBtnEl) {
+          sidebarBtnEl = document.createElement('button')
+          sidebarBtnEl.id = 'anastasia-sidebar-btn'
+          sidebarBtnEl.type = 'button'
+          sidebarBtnEl.title = '冰神主题快捷控制 (Alt+A)'
+          sidebarBtnEl.innerHTML =
+            '<span class="ana-sb-left">' + SIGIL_SVG + '<span>冰神主题</span></span>' +
+            '<span class="ana-sb-scene">' + (state.config.useCustomMedia ? '自定义' : getScene(state.config.scene).name) + '</span>'
+          sidebarBtnEl.addEventListener('click', function (e) {
+            e.stopPropagation()
+            if (state.showcase) { setShowcase(false); return }
+            state.drawerAnchor = 'sidebar'
+            toggleDrawer()
+          })
+        }
+        if (sidebarBtnEl.parentElement !== sbRoot) {
+          var footer = sbRoot.lastElementChild
+          if (footer) sbRoot.insertBefore(sidebarBtnEl, footer)
+          else sbRoot.appendChild(sidebarBtnEl)
+        }
+        sidebarBtnEl.removeAttribute('data-hidden')
+      } else if (sidebarBtnEl) {
+        sidebarBtnEl.setAttribute('data-hidden', '1')
+      }
+    } catch (_) {}
   }
 
   function patchConfig(patch) {
@@ -562,6 +679,7 @@
     applyTokens(state.config)
     syncMedia()
     renderDrawer()
+    pollUiState()
     return fetch(state.routes.config, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -575,6 +693,7 @@
           applyTokens(state.config)
           syncMedia()
           renderDrawer()
+          pollUiState()
           window.dispatchEvent(new CustomEvent('anastasia:synced', { detail: payload }))
         }
       })
@@ -610,13 +729,26 @@
       })
       .join('')
 
+    var glassOptions = [
+      { id: 'liquid', label: '液态冰晶' },
+      { id: 'frosted', label: '霜雾磨砂' },
+      { id: 'clear', label: '极净通透' },
+    ]
+    var glassBtns = glassOptions
+      .map(function (g) {
+        var active = (cfg.glassStyle || 'liquid') === g.id ? '1' : '0'
+        return '<button type="button" class="ana-dw-btn" data-glass="' + g.id + '" data-active="' + active + '">' + g.label + '</button>'
+      })
+      .join('')
+
     drawerEl.innerHTML =
       '<div class="ana-dw-head">' +
-      '<div><div class="ana-dw-title">❄ 霜冕昭苏 · 安娜丝塔夏</div><div class="ana-dw-sub">Alt+A 面板 · Alt+V 纯享赏图</div></div>' +
+      '<div><div class="ana-dw-title">❄ 霜冕昭苏 · 安娜丝塔夏</div><div class="ana-dw-sub">Alt+A 面板 · Alt+V 赏图 · Alt+P 隐私</div></div>' +
       '<button type="button" class="ana-dw-btn" data-action="close">✕</button>' +
       '</div>' +
       '<div class="ana-dw-grid">' + sceneHtml + '</div>' +
       '<div class="ana-dw-row">' + presetBtns + '</div>' +
+      '<div class="ana-dw-row">' + glassBtns + '</div>' +
       '<div class="ana-dw-slider">' +
       '<div class="ana-dw-slider-head"><span>' + (dark ? '暗色画布不透明度' : '亮色画布不透明度') + '</span><span data-val="' + surfaceKey + '">' + surfaceVal + '%</span></div>' +
       '<input type="range" min="0" max="88" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
@@ -628,6 +760,11 @@
       '<div class="ana-dw-slider">' +
       '<div class="ana-dw-slider-head"><span>至冬极光强度</span><span data-val="auroraIntensity">' + auroraVal + '%</span></div>' +
       '<input type="range" min="0" max="120" value="' + auroraVal + '" data-slider="auroraIntensity"/>' +
+      '</div>' +
+      '<div class="ana-dw-row">' +
+      '<button type="button" class="ana-dw-btn" data-action="quote" data-active="' + (cfg.heroQuote ? '1' : '0') + '">' + (cfg.heroQuote ? '💬 底部铭文:开' : '💬 底部铭文:关') + '</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="ornament" data-active="' + (cfg.crownOrnament !== false ? '1' : '0') + '">👑 冰冠纹饰</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="privacy" data-active="' + (cfg.privacyBlur ? '1' : '0') + '">🔒 隐私模糊</button>' +
       '</div>' +
       '<div class="ana-dw-row">' +
       '<button type="button" class="ana-dw-btn" data-action="showcase">👁 纯享赏图</button>' +
@@ -651,6 +788,11 @@
         patchConfig(copy)
       })
     })
+    drawerEl.querySelectorAll('[data-glass]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        patchConfig({ glassStyle: btn.getAttribute('data-glass') })
+      })
+    })
     drawerEl.querySelectorAll('input[data-slider]').forEach(function (inp) {
       var key = inp.getAttribute('data-slider')
       var timer = 0
@@ -668,6 +810,12 @@
     })
     var closeBtn = drawerEl.querySelector('[data-action="close"]')
     if (closeBtn) closeBtn.addEventListener('click', function () { toggleDrawer(false) })
+    var quoteBtn = drawerEl.querySelector('[data-action="quote"]')
+    if (quoteBtn) quoteBtn.addEventListener('click', function () { patchConfig({ heroQuote: !state.config.heroQuote }) })
+    var ornamentBtn = drawerEl.querySelector('[data-action="ornament"]')
+    if (ornamentBtn) ornamentBtn.addEventListener('click', function () { patchConfig({ crownOrnament: state.config.crownOrnament === false }) })
+    var privacyBtn = drawerEl.querySelector('[data-action="privacy"]')
+    if (privacyBtn) privacyBtn.addEventListener('click', function () { patchConfig({ privacyBlur: !state.config.privacyBlur }) })
     var showcaseBtn = drawerEl.querySelector('[data-action="showcase"]')
     if (showcaseBtn) showcaseBtn.addEventListener('click', function () { setShowcase(true) })
     var pauseBtn = drawerEl.querySelector('[data-action="pause"]')
@@ -711,6 +859,7 @@
     if (state.showcase && force !== false) setShowcase(false)
     state.drawerOpen = typeof force === 'boolean' ? force : !state.drawerOpen
     if (drawerEl) {
+      drawerEl.setAttribute('data-anchor', state.drawerAnchor || 'orb')
       drawerEl.setAttribute('data-open', state.drawerOpen ? '1' : '0')
       if (state.drawerOpen) renderDrawer()
     }
@@ -803,7 +952,19 @@
 
     quoteEl = document.createElement('div')
     quoteEl.id = 'anastasia-hero-quote'
-    quoteEl.setAttribute('aria-hidden', 'true')
+    quoteTextEl = document.createElement('span')
+    var quoteCloseBtn = document.createElement('button')
+    quoteCloseBtn.id = 'anastasia-quote-close'
+    quoteCloseBtn.type = 'button'
+    quoteCloseBtn.title = '关闭底部铭文（可在快捷面板或设置中重新开启）'
+    quoteCloseBtn.setAttribute('aria-label', '关闭底部铭文')
+    quoteCloseBtn.textContent = '×'
+    quoteCloseBtn.addEventListener('click', function (e) {
+      e.stopPropagation()
+      patchConfig({ heroQuote: false })
+    })
+    quoteEl.appendChild(quoteTextEl)
+    quoteEl.appendChild(quoteCloseBtn)
     document.body.appendChild(quoteEl)
 
     showcaseTipEl = document.createElement('div')
@@ -820,6 +981,7 @@
     orbEl.addEventListener('click', function (e) {
       e.stopPropagation()
       if (state.showcase) { setShowcase(false); return }
+      state.drawerAnchor = 'orb'
       toggleDrawer()
     })
 
@@ -862,14 +1024,18 @@
       root.removeAttribute('data-ana-typing')
     }, true)
 
-    // Keyboard shortcuts: Alt+A (drawer), Alt+V (showcase), Escape
+    // Keyboard shortcuts: Alt+A (drawer), Alt+V (showcase), Alt+P (privacy blur), Escape
     window.addEventListener('keydown', function (e) {
       if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyA' || e.key === 'a' || e.key === 'A')) {
         e.preventDefault()
+        state.drawerAnchor = 'orb'
         toggleDrawer()
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyV' || e.key === 'v' || e.key === 'V')) {
         e.preventDefault()
         setShowcase(!state.showcase)
+      } else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyP' || e.key === 'p' || e.key === 'P')) {
+        e.preventDefault()
+        patchConfig({ privacyBlur: !state.config.privacyBlur })
       } else if (e.key === 'Escape') {
         if (state.showcase) setShowcase(false)
         else if (state.drawerOpen) toggleDrawer(false)

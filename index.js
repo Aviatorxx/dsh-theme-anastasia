@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.3.0 — Host side plugin.
+ * dsh-theme-anastasia v1.4.0 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.3.0'
+export const VERSION = '1.4.0'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -105,10 +105,12 @@ export const SCENES = Object.freeze([
 export const PRESETS = Object.freeze({
   balanced: {
     label: '通透浑然',
+    glassStyle: 'liquid',
     darkSurface: 0.12,
     lightSurface: 0.24,
     darkVeil: 0.06,
     lightVeil: 0.04,
+    bgBrightness: 1,
     blurPx: 0,
     panelOpacity: 0.92,
     snowDensity: 0.85,
@@ -117,10 +119,12 @@ export const PRESETS = Object.freeze({
   },
   readable: {
     label: '清晰阅读',
+    glassStyle: 'frosted',
     darkSurface: 0.42,
     lightSurface: 0.58,
     darkVeil: 0.16,
     lightVeil: 0.12,
+    bgBrightness: 0.94,
     blurPx: 2,
     panelOpacity: 0.96,
     snowDensity: 0.45,
@@ -129,10 +133,12 @@ export const PRESETS = Object.freeze({
   },
   immersive: {
     label: '极净赏图',
+    glassStyle: 'clear',
     darkSurface: 0.02,
     lightSurface: 0.08,
     darkVeil: 0,
     lightVeil: 0,
+    bgBrightness: 1.04,
     blurPx: 0,
     panelOpacity: 0.88,
     snowDensity: 1.0,
@@ -142,7 +148,7 @@ export const PRESETS = Object.freeze({
 })
 
 export const DEFAULT_CONFIG = Object.freeze({
-  schemaVersion: 2,
+  schemaVersion: 3,
   enabled: true,
   scene: 'palace',
   rotateMinutes: 0, // 0 = off, or 10 / 30 / 60
@@ -150,10 +156,12 @@ export const DEFAULT_CONFIG = Object.freeze({
   customMediaFile: '',
   customMediaType: 'image', // 'video' | 'image'
   focusOverride: '', // '' | 'left' | 'center' | 'right'
+  glassStyle: 'liquid', // 'liquid' | 'frosted' | 'clear'
   darkSurface: 0.12,
   lightSurface: 0.24,
   darkVeil: 0.06,
   lightVeil: 0.04,
+  bgBrightness: 1,
   blurPx: 0,
   panelOpacity: 0.92,
   snowDensity: 0.85,
@@ -164,6 +172,10 @@ export const DEFAULT_CONFIG = Object.freeze({
   typingSparks: true,
   clickRipple: true,
   heroQuote: true,
+  crownOrnament: true,
+  sidebarTrigger: true,
+  privacyBlur: false,
+  customFavicon: true,
   agentPulse: true,
   bootCurtain: true,
   floatingOrb: true,
@@ -217,10 +229,11 @@ function sanitizeConfig(raw) {
   const customMediaType = src.customMediaType === 'video' ? 'video' : 'image'
   const rotateRaw = Number(src.rotateMinutes)
   const rotateMinutes = [0, 10, 30, 60].includes(rotateRaw) ? rotateRaw : 0
-  // Upgrade old v1.2 default opacities seamlessly into v1.3 full-bleed glass
+  const glassStyle = ['liquid', 'frosted', 'clear'].includes(src.glassStyle) ? src.glassStyle : DEFAULT_CONFIG.glassStyle
+  // Upgrade old v1.2 default opacities seamlessly into v1.3+ full-bleed glass
   const legacyDefaultOpacities = isLegacyV1 && Number(src.darkSurface) === 0.36 && Number(src.lightSurface) === 0.56
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     enabled: typeof src.enabled === 'boolean' ? src.enabled : DEFAULT_CONFIG.enabled,
     scene: validScene,
     rotateMinutes,
@@ -228,10 +241,12 @@ function sanitizeConfig(raw) {
     customMediaFile,
     customMediaType,
     focusOverride,
+    glassStyle,
     darkSurface: legacyDefaultOpacities ? DEFAULT_CONFIG.darkSurface : clamp(src.darkSurface, 0, 0.9, DEFAULT_CONFIG.darkSurface),
     lightSurface: legacyDefaultOpacities ? DEFAULT_CONFIG.lightSurface : clamp(src.lightSurface, 0, 0.92, DEFAULT_CONFIG.lightSurface),
     darkVeil: legacyDefaultOpacities ? DEFAULT_CONFIG.darkVeil : clamp(src.darkVeil, 0, 0.75, DEFAULT_CONFIG.darkVeil),
     lightVeil: legacyDefaultOpacities ? DEFAULT_CONFIG.lightVeil : clamp(src.lightVeil, 0, 0.7, DEFAULT_CONFIG.lightVeil),
+    bgBrightness: clamp(src.bgBrightness, 0.65, 1.25, DEFAULT_CONFIG.bgBrightness),
     blurPx: clamp(src.blurPx, 0, 20, DEFAULT_CONFIG.blurPx),
     panelOpacity: clamp(src.panelOpacity, 0.7, 1, DEFAULT_CONFIG.panelOpacity),
     snowDensity: clamp(src.snowDensity, 0, 1.5, DEFAULT_CONFIG.snowDensity),
@@ -242,6 +257,10 @@ function sanitizeConfig(raw) {
     typingSparks: typeof src.typingSparks === 'boolean' ? src.typingSparks : DEFAULT_CONFIG.typingSparks,
     clickRipple: typeof src.clickRipple === 'boolean' ? src.clickRipple : DEFAULT_CONFIG.clickRipple,
     heroQuote: typeof src.heroQuote === 'boolean' ? src.heroQuote : DEFAULT_CONFIG.heroQuote,
+    crownOrnament: typeof src.crownOrnament === 'boolean' ? src.crownOrnament : DEFAULT_CONFIG.crownOrnament,
+    sidebarTrigger: typeof src.sidebarTrigger === 'boolean' ? src.sidebarTrigger : DEFAULT_CONFIG.sidebarTrigger,
+    privacyBlur: typeof src.privacyBlur === 'boolean' ? src.privacyBlur : DEFAULT_CONFIG.privacyBlur,
+    customFavicon: typeof src.customFavicon === 'boolean' ? src.customFavicon : DEFAULT_CONFIG.customFavicon,
     agentPulse: typeof src.agentPulse === 'boolean' ? src.agentPulse : DEFAULT_CONFIG.agentPulse,
     bootCurtain: typeof src.bootCurtain === 'boolean' ? src.bootCurtain : DEFAULT_CONFIG.bootCurtain,
     floatingOrb: typeof src.floatingOrb === 'boolean' ? src.floatingOrb : DEFAULT_CONFIG.floatingOrb,
