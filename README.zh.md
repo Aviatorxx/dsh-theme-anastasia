@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.5.2`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.6.0`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,7 +37,7 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.5.2/dsh-theme-anastasia-1.5.2.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.6.0/dsh-theme-anastasia-1.6.0.tgz
 ```
 
 ## 核心特性
@@ -52,7 +52,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
   - 输入框 1px 冰晶丝绸流光边（聚焦 7.5s 缓行、打字 2.4s 提速 + 光标冰晶星芒）；
   - AI 流式思考/生成时极光亮度、飘雪速度与思考过程行冰蓝流光同步呼应；
   - 空会话首页底部「霜冕微语」铭文签**支持自定义内容与随时关闭**（留空默认显示当前场景至冬铭文，在快捷面板与设置页均可实时编辑或一键恢复默认）。
-- **首页全透 + 对话页 3 档智能阅读护眼**：首页（Hero）保持 100% 全屏通透赏图；进入活跃对话后自动启用分级护眼阅读，支持 **「❄ 冰晶卡片（有字处成冰晶阅读卡、无字处透原画，默认）/ 📖 霜纱卷轴（居中整列阅读）/ ✨ 澄净无框（护眼背光）」** 一键切换，并将对话顶栏羽化、思考耗时、Usage 操作栏与底部统计条统一为清透冰晶胶囊。
+- **首页全透 + 「✨ 智能霜镜」4 档自适应阅读护眼**：首页（Hero）保持 100% 全屏通透赏图；进入活跃对话后默认启用 **「✨ 智能霜镜」**——简短回复自动收束为紧凑 `fit-content` 轻透冰笺不遮脸，含代码/表格/列表/公式的长回复自动展开增清，鼠标悬停精读、选中文本或 AI 流式输出时当前卡片丝滑凝霜聚焦至 `~92%` 清晰度，长对话滚动自动介入 `+2.5px` 电影级景深柔焦；同时保留 **「❄ 常驻冰晶 / 📖 霜纱卷轴 / 🫧 澄净无框」** 一键切换。
 - **双原生入口 + 隐私保护 + 配置分享**：
   - 侧栏底部原生 **`❄ 冰神主题`** 快捷入口（就近弹出左下角面板）与右下角冰晶悬浮球（`Alt + A`）；
   - **一键隐私模糊（`Alt + P`）**：截图或录屏时柔和模糊侧栏工作区与会话名称，鼠标悬停即自动恢复清晰；

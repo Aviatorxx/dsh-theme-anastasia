@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.5.2 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.6.0 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -240,7 +240,7 @@ window.__ModuleLoader__.load({
       var curComposerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
       var curHeroStyle = cfg.heroStyle || 'cryo'
       var curHeroMark = cfg.heroMark || 'cryo'
-      var curChatReadability = cfg.chatReadability || 'cards'
+      var curChatReadability = cfg.chatReadability || 'smart'
 
       function exportJson() {
         try {
@@ -283,7 +283,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.5.2') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.6.0') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
@@ -355,9 +355,10 @@ window.__ModuleLoader__.load({
             { style: S.row },
             h('span', { style: S.sub }, '聊天阅读护眼：'),
             [
-              { id: 'cards', label: '❄ 冰晶卡片（有字成卡、无字透图 · 推荐）' },
-              { id: 'column', label: '📖 霜纱卷轴（居中整列阅读、两侧赏图）' },
-              { id: 'clear', label: '✨ 澄净无框（强化文字背光）' },
+              { id: 'smart', label: '✨ 智能霜镜（短笺不挡人 · 悬停/长文自动凝霜 · 滚动微景深 · 推荐）' },
+              { id: 'cards', label: '❄ 常驻冰晶卡（始终高对比磨砂卡）' },
+              { id: 'column', label: '📖 霜纱卷轴（居中整列阅读）' },
+              { id: 'clear', label: '🫧 澄净无框（强化背光赏图）' },
             ].map(function (cr) {
               return h(
                 'button',

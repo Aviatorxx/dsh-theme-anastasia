@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.5.2',
+    version: BOOT.version || '1.6.0',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -341,6 +341,7 @@
       root.removeAttribute('data-ana-hero')
       root.removeAttribute('data-ana-hero-mark')
       root.removeAttribute('data-ana-chat')
+      root.removeAttribute('data-ana-depth')
       root.removeAttribute('data-ana-custom-hero')
       root.removeAttribute('data-ana-privacy')
       if (backdropEl) backdropEl.style.display = 'none'
@@ -359,7 +360,7 @@
     var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
     var heroStyle = cfg.heroStyle || 'cryo'
     var heroMark = cfg.heroMark || 'cryo'
-    var chatReadability = cfg.chatReadability || 'cards'
+    var chatReadability = cfg.chatReadability || 'smart'
     var customHeroTitle = typeof cfg.customHeroTitle === 'string' ? cfg.customHeroTitle.trim() : ''
 
     root.setAttribute('data-ana', 'on')
@@ -977,6 +978,49 @@
         sidebarBtnEl.setAttribute('data-hidden', '1')
       }
     } catch (_) {}
+
+    // Smart Cryo optical depth: gently soften backdrop (+2.5px) only during scrolled/long active chats
+    syncSmartDepth()
+  }
+
+  var focusedCardEl = null
+  function syncSmartDepth() {
+    var mode = state.config.chatReadability || 'smart'
+    if (!state.config.enabled || mode !== 'smart' || state.showcase) {
+      root.removeAttribute('data-ana-depth')
+      return
+    }
+    try {
+      var activePhase = document.querySelector('[data-phase="active"]')
+      if (!activePhase) {
+        root.removeAttribute('data-ana-depth')
+        return
+      }
+      var scroller = activePhase.querySelector('[data-conversation-scroll]')
+      var col = activePhase.querySelector('[class*="_column"]')
+      var scrolled = scroller && scroller.scrollTop > 48
+      var tallChat = col && col.getBoundingClientRect().height > window.innerHeight * 0.72
+      if (scrolled || tallChat) root.setAttribute('data-ana-depth', '1')
+      else root.removeAttribute('data-ana-depth')
+    } catch (_) {}
+  }
+
+  function syncSelectionFocus() {
+    try {
+      if (focusedCardEl) {
+        focusedCardEl.removeAttribute('data-ana-focus')
+        focusedCardEl = null
+      }
+      if (!state.config.enabled || (state.config.chatReadability || 'smart') !== 'smart') return
+      var sel = window.getSelection && window.getSelection()
+      if (!sel || sel.isCollapsed || !sel.anchorNode) return
+      var node = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement
+      var card = node && node.closest && node.closest('[data-chat-flow-kind="assistant-step"]')
+      if (card) {
+        card.setAttribute('data-ana-focus', '1')
+        focusedCardEl = card
+      }
+    } catch (_) {}
   }
 
   function isEditingDrawerInput() {
@@ -1024,7 +1068,7 @@
     var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
     var heroStyle = cfg.heroStyle || 'cryo'
     var heroMark = cfg.heroMark || 'cryo'
-    var chatReadability = cfg.chatReadability || 'cards'
+    var chatReadability = cfg.chatReadability || 'smart'
     var defaultQuote = scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明'
 
     var sceneHtml = state.scenes
@@ -1080,9 +1124,10 @@
       .join('')
 
     var chatBtns = [
-      { id: 'cards', label: '❄ 冰晶卡片' },
+      { id: 'smart', label: '✨ 智能霜镜' },
+      { id: 'cards', label: '❄ 常驻冰晶' },
       { id: 'column', label: '📖 霜纱卷轴' },
-      { id: 'clear', label: '✨ 澄净无框' },
+      { id: 'clear', label: '🫧 澄净无框' },
     ]
       .map(function (cr) {
         var active = chatReadability === cr.id ? '1' : '0'
@@ -1496,6 +1541,17 @@
       resizeCanvas()
       syncFlakeCount()
     })
+
+    var scrollDepthTimer = 0
+    document.addEventListener('scroll', function () {
+      if (scrollDepthTimer) return
+      scrollDepthTimer = setTimeout(function () {
+        scrollDepthTimer = 0
+        syncSmartDepth()
+      }, 120)
+    }, true)
+
+    document.addEventListener('selectionchange', syncSelectionFocus)
 
     document.addEventListener('visibilitychange', function () {
       state.visible = !document.hidden

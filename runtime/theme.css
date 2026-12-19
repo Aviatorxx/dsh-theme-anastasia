@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.5.2 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.6.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -91,7 +91,12 @@ body:not([data-ds-dark-theme]) #anastasia-backdrop {
   transform-origin: center center;
   will-change: transform;
   filter: blur(var(--ana-blur, 0px)) brightness(var(--ana-brightness, 1)) saturate(1.06);
-  transition: filter 280ms ease;
+  transition: filter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 智能霜镜：长对话或滚动阅读时自动介入 +2.5px 轻电影景深虚化，首页与纯享赏图保持 100% 锐利 */
+html[data-ana="on"][data-ana-chat="smart"][data-ana-depth="1"]:not([data-ana-showcase="1"]) .ana-media-stage {
+  filter: blur(calc(var(--ana-blur, 0px) + 2.5px)) brightness(var(--ana-brightness, 1)) saturate(1.04);
 }
 
 /* 纯享赏图模式：暂时移除模糊，还原 100% 锐利原画 */
@@ -1439,7 +1444,119 @@ html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data
     0 6px 16px -8px rgba(2, 8, 22, 0.48);
 }
 
-/* ══ 模式 1：❄ 冰晶卡片（cards · 默认）—— 有字处成冰晶阅读卡，无字处 100% 透原画 ══ */
+/* ══ 模式 0：✨ 智能霜镜（smart · 默认）—— 静如霜雾赏画，动如冰镜读文 ══ */
+/* 1) 简短回复默认紧凑 fit-content 冰晶短笺，轻盈不横切遮脸 */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: linear-gradient(148deg, rgba(251, 254, 255, 0.72) 0%, rgba(238, 247, 255, 0.62) 100%);
+  border: 1px solid rgba(28, 108, 204, 0.16);
+  border-left: 2.5px solid color-mix(in srgb, var(--ana-accent) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 24px -16px rgba(10, 40, 88, 0.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
+  transition: background 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, box-shadow 260ms ease;
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: linear-gradient(148deg, rgba(9, 20, 42, 0.66) 0%, rgba(12, 26, 52, 0.56) 100%);
+  border-color: rgba(155, 222, 255, 0.2);
+  border-left-color: color-mix(in srgb, var(--ana-accent) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 246, 255, 0.14),
+    0 12px 30px -16px rgba(2, 8, 24, 0.5);
+}
+
+/* 2) 长回复 / 关键技术内容（含代码块、表格、列表、引用、标题、公式或多段落）自动舒展并凝霜增清 */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):has(.md-code-block, pre, table, ul, ol, blockquote, h1, h2, h3, .katex, p ~ p) {
+  width: 100%;
+  padding: 14px 18px;
+  background: linear-gradient(148deg, rgba(252, 254, 255, 0.83) 0%, rgba(240, 248, 255, 0.75) 100%);
+  border-color: rgba(28, 108, 204, 0.19);
+  border-left-width: 3px;
+  -webkit-backdrop-filter: blur(18px) saturate(1.32);
+  backdrop-filter: blur(18px) saturate(1.32);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):has(.md-code-block, pre, table, ul, ol, blockquote, h1, h2, h3, .katex, p ~ p) {
+  background: linear-gradient(148deg, rgba(9, 21, 44, 0.79) 0%, rgba(12, 27, 56, 0.71) 100%);
+  border-color: rgba(155, 222, 255, 0.23);
+}
+
+/* 3) 交互意图凝霜聚焦：鼠标悬停精读 / 文本选中聚焦 / AI 流式输出态 -> 丝滑提亮到 ~92% 超清精读态（0px 位移） */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):is(:hover, :focus-within, [data-ana-focus="1"]),
+html[data-ana="on"][data-ana-chat="smart"][data-ana-thinking="1"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):last-of-type {
+  background: linear-gradient(148deg, rgba(253, 255, 255, 0.94) 0%, rgba(244, 250, 255, 0.89) 100%);
+  border-color: color-mix(in srgb, var(--ana-accent) 42%, rgba(255, 255, 255, 0.9));
+  border-left-color: var(--ana-accent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 12px 34px -14px rgba(10, 48, 108, 0.28),
+    0 0 22px -10px color-mix(in srgb, var(--ana-accent) 34%, transparent);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):is(:hover, :focus-within, [data-ana-focus="1"]),
+html[data-ana="on"][data-ana-chat="smart"][data-ana-thinking="1"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):last-of-type {
+  background: linear-gradient(148deg, rgba(8, 19, 40, 0.92) 0%, rgba(11, 25, 52, 0.88) 100%);
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent);
+  border-left-color: #a6eaff;
+  box-shadow:
+    inset 0 1px 0 rgba(225, 248, 255, 0.24),
+    0 16px 40px -14px rgba(2, 8, 24, 0.68),
+    0 0 24px -10px color-mix(in srgb, var(--ana-accent) 44%, transparent);
+}
+
+/* 4) 智能模式下的过程行、特殊行与次要胶囊分级显影（静置温润退居二线，悬停瞬间 100% 锐利） */
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(248, 252, 255, 0.74);
+  border: 1px solid rgba(28, 108, 204, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.26);
+  backdrop-filter: blur(14px) saturate(1.26);
+  transition: background 220ms ease, border-color 220ms ease;
+}
+
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):hover {
+  background: rgba(252, 254, 255, 0.92);
+  border-color: rgba(28, 108, 204, 0.28);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: rgba(8, 19, 40, 0.7);
+  border-color: rgba(155, 222, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.12);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] body[data-ds-dark-theme] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):hover {
+  background: rgba(10, 22, 46, 0.88);
+  border-color: rgba(155, 222, 255, 0.34);
+}
+
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-tail] > div:last-child,
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [class*="_userRow"] > div:last-child:not([class*="_userStack"]),
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] button[data-turn-process],
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:not(:empty):not(:has(> [class*="_preview"])) {
+  opacity: 0.82;
+  transition: opacity 220ms ease, background 200ms ease, border-color 200ms ease !important;
+}
+
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [data-turn-tail]:hover > div:last-child,
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] [class*="_userRow"]:hover > div:last-child:not([class*="_userStack"]),
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] button[data-turn-process]:hover,
+html[data-ana="on"][data-ana-chat="smart"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:hover {
+  opacity: 1;
+}
+
+/* ══ 模式 1：❄ 常驻冰晶卡（cards）—— 所有回复始终高对比冰晶阅读卡 ══ */
 html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
   padding: 14px 18px;
   border-radius: 16px;

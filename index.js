@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.5.2 — Host side plugin.
+ * dsh-theme-anastasia v1.6.0 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.5.2'
+export const VERSION = '1.6.0'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -148,7 +148,7 @@ export const PRESETS = Object.freeze({
 })
 
 export const DEFAULT_CONFIG = Object.freeze({
-  schemaVersion: 4,
+  schemaVersion: 5,
   enabled: true,
   scene: 'palace',
   rotateMinutes: 0, // 0 = off, or 10 / 30 / 60
@@ -160,7 +160,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   composerStyle: 'royal', // 'royal' | 'crystal' | 'minimal'
   heroStyle: 'cryo', // 'cryo' | 'glass' | 'native'
   heroMark: 'cryo', // 'cryo' | 'fish'
-  chatReadability: 'cards', // 'cards' | 'column' | 'clear'
+  chatReadability: 'smart', // 'smart' | 'cards' | 'column' | 'clear'
   customHeroTitle: '', // '' = keep native DSH headline
   customQuote: '', // '' = default current scene quote
   darkSurface: 0.12,
@@ -231,6 +231,7 @@ function sanitizeText(val, maxLen) {
 function sanitizeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {}
   const isLegacyV1 = Number(src.schemaVersion || 1) < 2
+  const isPreV5 = Number(src.schemaVersion || 1) < 5
   const migratedScene = LEGACY_SCENE_MAP[src.scene] || src.scene
   const validScene = SCENES.some((s) => s.id === migratedScene) ? migratedScene : DEFAULT_CONFIG.scene
   const focusOverride = ['left', 'center', 'right', ''].includes(src.focusOverride) ? src.focusOverride : ''
@@ -245,13 +246,14 @@ function sanitizeConfig(raw) {
   const composerStyle = ['royal', 'crystal', 'minimal'].includes(src.composerStyle) ? src.composerStyle : fallbackComposer
   const heroStyle = ['cryo', 'glass', 'native'].includes(src.heroStyle) ? src.heroStyle : DEFAULT_CONFIG.heroStyle
   const heroMark = ['cryo', 'fish'].includes(src.heroMark) ? src.heroMark : DEFAULT_CONFIG.heroMark
-  const chatReadability = ['cards', 'column', 'clear'].includes(src.chatReadability) ? src.chatReadability : DEFAULT_CONFIG.chatReadability
+  const rawChatMode = isPreV5 && src.chatReadability === 'cards' ? 'smart' : src.chatReadability
+  const chatReadability = ['smart', 'cards', 'column', 'clear'].includes(rawChatMode) ? rawChatMode : DEFAULT_CONFIG.chatReadability
   const customHeroTitle = sanitizeText(src.customHeroTitle, 48)
   const customQuote = sanitizeText(src.customQuote, 120)
   // Upgrade old v1.2 default opacities seamlessly into v1.3+ full-bleed glass
   const legacyDefaultOpacities = isLegacyV1 && Number(src.darkSurface) === 0.36 && Number(src.lightSurface) === 0.56
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     enabled: typeof src.enabled === 'boolean' ? src.enabled : DEFAULT_CONFIG.enabled,
     scene: validScene,
     rotateMinutes,
