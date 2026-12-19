@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.4.2 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.5.0 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -62,6 +62,17 @@ window.__ModuleLoader__.load({
       sliderRow: { display: 'flex', flexDirection: 'column', gap: '4px' },
       sliderHead: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: C.label },
       range: { width: '100%', accentColor: '#38bdf8', cursor: 'pointer' },
+      input: {
+        flex: 1,
+        minWidth: '180px',
+        fontSize: '12.5px',
+        padding: '6px 10px',
+        borderRadius: '8px',
+        border: '1px solid ' + C.border,
+        background: 'transparent',
+        color: C.label,
+        outline: 'none',
+      },
     }
 
     function broadcast(payload) {
@@ -76,6 +87,31 @@ window.__ModuleLoader__.load({
       var statusState = React.useState('')
       var status = statusState[0]
       var setStatus = statusState[1]
+      var textTimersRef = React.useRef({})
+
+      function updateTextDebounced(key, value, extraPatch) {
+        if (!data) return
+        var patch = Object.assign({}, extraPatch || {})
+        patch[key] = value
+        var optimistic = Object.assign({}, data, { config: Object.assign({}, data.config, patch) })
+        setData(optimistic)
+        broadcast(optimistic)
+        if (textTimersRef.current[key]) clearTimeout(textTimersRef.current[key])
+        textTimersRef.current[key] = setTimeout(function () {
+          fetch(CONFIG_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch),
+          })
+            .then(function (r) { return r.ok ? r.json() : null })
+            .then(function (payload) {
+              if (payload) {
+                broadcast(payload)
+              }
+            })
+            .catch(function () { setStatus('保存失败') })
+        }, 280)
+      }
 
       var load = React.useCallback(function () {
         fetch(CONFIG_URL, { cache: 'no-store' })
@@ -185,7 +221,7 @@ window.__ModuleLoader__.load({
 
       var toggles = [
         { key: 'heroQuote', label: '空页底部铭文（可关闭）' },
-        { key: 'crownOrnament', label: '至冬冰冠与四角霜纹装饰' },
+        { key: 'crownOrnament', label: '屏幕四角微霜纹饰' },
         { key: 'sidebarTrigger', label: '侧栏底部快捷入口' },
         { key: 'privacyBlur', label: '隐私模糊工作区名 (Alt+P)' },
         { key: 'customFavicon', label: '冰晶浏览器标签图标' },
@@ -198,6 +234,12 @@ window.__ModuleLoader__.load({
         { key: 'floatingOrb', label: '右下角快捷球 (Alt+A)' },
         { key: 'paused', label: '暂停全部动效' },
       ]
+
+      var activeScene = scenes.filter(function (s) { return s.id === cfg.scene })[0] || scenes[0] || {}
+      var defaultSceneQuote = activeScene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明'
+      var curComposerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
+      var curHeroStyle = cfg.heroStyle || 'cryo'
+      var curHeroMark = cfg.heroMark || 'cryo'
 
       function exportJson() {
         try {
@@ -240,7 +282,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.4.2') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.5.0') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
@@ -300,6 +342,121 @@ window.__ModuleLoader__.load({
             }),
           ),
           status ? h('div', { style: { fontSize: '11.5px', color: C.ok } }, status) : null,
+        ),
+
+        h(
+          'div',
+          { style: S.card },
+          h('div', { style: S.title }, '输入框、欢迎标题与底部铭文定制'),
+          h('div', { style: S.sub }, '自由定制输入框至冬冰冠装饰、欢迎标题排版/徽标/文案，以及底部铭文内容（留空即使用当前默认内容）。'),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '输入框装饰：'),
+            [
+              { id: 'royal', label: '👑 至冬冰冠（皇冠+四角霜纹+冰晶发送钮）' },
+              { id: 'crystal', label: '💎 简约冰棱' },
+              { id: 'minimal', label: '纯净原生' },
+            ].map(function (c) {
+              return h(
+                'button',
+                {
+                  key: c.id,
+                  style: curComposerStyle === c.id ? S.btnActive : S.btn,
+                  onClick: function () { update({ composerStyle: c.id, crownOrnament: c.id !== 'minimal' }) },
+                },
+                c.label,
+              )
+            }),
+          ),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '欢迎标题与工作区栏：'),
+            [
+              { id: 'cryo', label: '❄ 至冬霜冕（光晕铭牌+渐变冰釉+胶囊栏）' },
+              { id: 'glass', label: '澄净柔光' },
+              { id: 'native', label: '原生极简' },
+            ].map(function (hs) {
+              return h(
+                'button',
+                {
+                  key: hs.id,
+                  style: curHeroStyle === hs.id ? S.btnActive : S.btn,
+                  onClick: function () { update({ heroStyle: hs.id }) },
+                },
+                hs.label,
+              )
+            }),
+          ),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '欢迎标题徽标：'),
+            [
+              { id: 'cryo', label: '❄ 至冬六芒冰晶徽记' },
+              { id: 'fish', label: '🐳 保留原版小鲸鱼' },
+            ].map(function (hm) {
+              return h(
+                'button',
+                {
+                  key: hm.id,
+                  style: curHeroMark === hm.id ? S.btnActive : S.btn,
+                  onClick: function () { update({ heroMark: hm.id }) },
+                },
+                hm.label,
+              )
+            }),
+          ),
+          h(
+            'div',
+            { style: S.sliderRow },
+            h('div', { style: S.sub }, '自定义欢迎主标题（留空保持 DSH 原生「Into the Unknown / 探索未至之境」）：'),
+            h(
+              'div',
+              { style: S.row },
+              h('input', {
+                type: 'text',
+                maxLength: 48,
+                value: cfg.customHeroTitle || '',
+                placeholder: '留空使用原生标题，或输入自定义标题…',
+                style: S.input,
+                onChange: function (e) { updateTextDebounced('customHeroTitle', e.target.value) },
+              }),
+              h('button', { style: S.btn, onClick: function () { update({ customHeroTitle: '霜临至冬 · 探索未至之境' }) } }, '填入：霜临至冬'),
+              h('button', { style: S.btn, onClick: function () { update({ customHeroTitle: '' }) } }, '恢复默认'),
+            ),
+          ),
+          h(
+            'div',
+            { style: S.sliderRow },
+            h('div', { style: S.sub }, '自定义底部铭文（留空默认显示当前场景铭文：「' + defaultSceneQuote + '」）：'),
+            h(
+              'div',
+              { style: S.row },
+              h('input', {
+                type: 'text',
+                maxLength: 120,
+                value: cfg.customQuote || '',
+                placeholder: '默认：' + defaultSceneQuote,
+                style: S.input,
+                onChange: function (e) {
+                  var v = e.target.value
+                  var extra = v.trim() && !cfg.heroQuote ? { heroQuote: true } : null
+                  updateTextDebounced('customQuote', v, extra)
+                },
+              }),
+              h(
+                'button',
+                {
+                  style: cfg.heroQuote ? S.btnActive : S.btn,
+                  onClick: function () { update({ heroQuote: !cfg.heroQuote }) },
+                },
+                cfg.heroQuote ? '铭文已显示' : '铭文已隐藏',
+              ),
+              h('button', { style: S.btn, onClick: function () { update({ customQuote: '' }) } }, '恢复默认铭文'),
+            ),
+          ),
         ),
 
         h(

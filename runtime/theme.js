@@ -1,14 +1,15 @@
 /**
- * dsh-theme-anastasia v1.4.2 — Browser live visual engine.
+ * dsh-theme-anastasia v1.5.0 — Browser live visual engine.
  *
  * Highlights:
  *  - Per-scene adaptive Cryo palette & aurora hue sync
  *  - Dual-buffer crossfade wallpapers + custom looping video/GIF + optional scene rotation
  *  - HiDPI 60fps dual-canvas 3-layer depth snowfall + vector 6-petal cryo crystals
+ *  - Customizable Royal Cryo Composer (Tiara crest + 4-corner frost filigree + cryo send gem)
+ *  - Customizable Hero Header (Cryo plaque, Sigil/Fish mark, Workspace glass pills, Custom title)
+ *  - Customizable Hero Quote inscription (defaults to active scene quote, editable live)
  *  - Subtle typing cryo sparks + 1px silk border speed boost (data-ana-typing="1")
- *  - Subtle click cryo ripple (zero extra DOM, drawn on foreground canvas)
- *  - Pure Showcase mode (Alt+V) to admire Anastasia's dynamic scene distraction-free
- *  - Hero-only subtle Cryo inscription quote (hidden during active chat or modal)
+ *  - Pure Showcase mode (Alt+V) & Privacy Blur mode (Alt+P)
  */
 ;(function () {
   if (window.__DSH_ANASTASIA_BOOTED__) return
@@ -16,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.4.2',
+    version: BOOT.version || '1.5.0',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -55,19 +56,83 @@
     '<circle cx="32" cy="32" r="2.8" fill="currentColor"/>' +
     '</svg>'
 
-  var CREST_SVG =
-    '<svg viewBox="0 0 180 24" width="144" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M12 13 C36 13, 56 12, 74 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-opacity="0.55"/>' +
-    '<path d="M168 13 C144 13, 124 12, 106 10" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-opacity="0.55"/>' +
-    '<path d="M46 13 L56 9 L66 13" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.6"/>' +
-    '<path d="M134 13 L124 9 L114 13" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.6"/>' +
-    '<polygon points="90,2 95,11 90,20 85,11" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.25"/>' +
-    '<polygon points="79,11 85,8.5 85,13.5" fill="currentColor" fill-opacity="0.65"/>' +
-    '<polygon points="101,11 95,8.5 95,13.5" fill="currentColor" fill-opacity="0.65"/>' +
-    '<circle cx="90" cy="11" r="2" fill="currentColor"/>' +
-    '<circle cx="34" cy="13" r="1.2" fill="currentColor" fill-opacity="0.7"/>' +
-    '<circle cx="146" cy="13" r="1.2" fill="currentColor" fill-opacity="0.7"/>' +
+  var ROYAL_CREST_SVG =
+    '<svg viewBox="0 0 280 34" width="276" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs>' +
+    '<linearGradient id="ana-wing-l" x1="12" y1="18" x2="118" y2="18" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0%" stop-color="currentColor" stop-opacity="0"/>' +
+    '<stop offset="45%" stop-color="currentColor" stop-opacity="0.52"/>' +
+    '<stop offset="100%" stop-color="currentColor" stop-opacity="0.95"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="ana-wing-r" x1="268" y1="18" x2="162" y2="18" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0%" stop-color="currentColor" stop-opacity="0"/>' +
+    '<stop offset="45%" stop-color="currentColor" stop-opacity="0.52"/>' +
+    '<stop offset="100%" stop-color="currentColor" stop-opacity="0.95"/>' +
+    '</linearGradient>' +
+    '</defs>' +
+    '<path d="M10 21 C44 21, 78 19.5, 114 16.5" stroke="url(#ana-wing-l)" stroke-width="1.35" stroke-linecap="round"/>' +
+    '<path d="M270 21 C236 21, 202 19.5, 166 16.5" stroke="url(#ana-wing-r)" stroke-width="1.35" stroke-linecap="round"/>' +
+    '<path d="M52 20.5 C70 15.5, 84 14.5, 98 18.2" stroke="currentColor" stroke-width="1" stroke-opacity="0.62" stroke-linecap="round"/>' +
+    '<path d="M228 20.5 C210 15.5, 196 14.5, 182 18.2" stroke="currentColor" stroke-width="1" stroke-opacity="0.62" stroke-linecap="round"/>' +
+    '<path d="M96 19.5 C106 11.5, 116 9, 126 15.5" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.82" stroke-linecap="round"/>' +
+    '<path d="M184 19.5 C174 11.5, 164 9, 154 15.5" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.82" stroke-linecap="round"/>' +
+    '<polygon points="122,7 127,15.5 122,22 117,15.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.1"/>' +
+    '<polygon points="158,7 163,15.5 158,22 153,15.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.1"/>' +
+    '<polygon points="140,2 148,16 140,30 132,16" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>' +
+    '<polygon points="140,7 144.5,16 140,25 135.5,16" fill="#ffffff" fill-opacity="0.58"/>' +
+    '<line x1="140" y1="2" x2="140" y2="30" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.72"/>' +
+    '<line x1="129" y1="16" x2="151" y2="16" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.78"/>' +
+    '<circle cx="140" cy="16" r="2.2" fill="#ffffff"/>' +
+    '<polygon points="78,15.5 80.5,18.2 78,21 75.5,18.2" fill="currentColor" fill-opacity="0.75"/>' +
+    '<polygon points="202,15.5 204.5,18.2 202,21 199.5,18.2" fill="currentColor" fill-opacity="0.75"/>' +
+    '<circle cx="44" cy="20.5" r="1.4" fill="currentColor" fill-opacity="0.58"/>' +
+    '<circle cx="236" cy="20.5" r="1.4" fill="currentColor" fill-opacity="0.58"/>' +
     '</svg>'
+
+  var CRYSTAL_CREST_SVG =
+    '<svg viewBox="0 0 180 24" width="176" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M12 13 C42 13, 62 12, 78 11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.65"/>' +
+    '<path d="M168 13 C138 13, 118 12, 102 11" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.65"/>' +
+    '<polygon points="90,2 96,11.5 90,21 84,11.5" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.35"/>' +
+    '<polygon points="78,11.5 84,8.8 84,14.2" fill="currentColor" fill-opacity="0.68"/>' +
+    '<polygon points="102,11.5 96,8.8 96,14.2" fill="currentColor" fill-opacity="0.68"/>' +
+    '<circle cx="90" cy="11.5" r="2" fill="#ffffff"/>' +
+    '<circle cx="42" cy="12.6" r="1.3" fill="currentColor" fill-opacity="0.65"/>' +
+    '<circle cx="138" cy="12.6" r="1.3" fill="currentColor" fill-opacity="0.65"/>' +
+    '</svg>'
+
+  var CORNER_SVG =
+    '<svg viewBox="0 0 26 26" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M2 18 L2 10 Q2 2 10 2 L18 2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-opacity="0.72"/>' +
+    '<path d="M5.5 13.5 L5.5 10 Q5.5 5.5 10 5.5 L13.5 5.5" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-opacity="0.48"/>' +
+    '<polygon points="7.5,7.5 10.5,6.2 9.2,9.2 6.2,10.5" fill="currentColor" fill-opacity="0.62"/>' +
+    '</svg>'
+
+  var HERO_SIGIL_SVG =
+    '<svg class="ana-hero-sigil" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.32" stroke-dasharray="3 4"/>' +
+    '<g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<line x1="32" y1="6" x2="32" y2="58"/>' +
+    '<line x1="9.5" y1="19" x2="54.5" y2="45"/>' +
+    '<line x1="54.5" y1="19" x2="9.5" y2="45"/>' +
+    '<polyline points="26,13 32,19 38,13"/>' +
+    '<polyline points="26,51 32,45 38,51"/>' +
+    '<polyline points="13,27 20,25 18,18"/>' +
+    '<polyline points="51,37 44,39 46,46"/>' +
+    '<polyline points="51,27 44,25 46,18"/>' +
+    '<polyline points="13,37 20,39 18,46"/>' +
+    '</g>' +
+    '<polygon points="32,21 41,32 32,43 23,32" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.8"/>' +
+    '<circle cx="32" cy="32" r="3" fill="#ffffff" stroke="currentColor" stroke-width="1.2"/>' +
+    '</svg>'
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+  }
 
   var FAVICON_DATA_URI =
     'data:image/svg+xml,' +
@@ -129,6 +194,17 @@
   var showcaseTipEl = null
   var sidebarBtnEl = null
   var crestEl = null
+  var crestStyleMounted = ''
+  var cornersEl = null
+  var heroSigilEl = null
+  var customHeroEl = null
+
+  function formatQuoteText(raw) {
+    var txt = String(raw || '').trim()
+    if (!txt) txt = '霜冕昭苏 · 裁雪辟夜，澄晓终明'
+    if (txt.indexOf('❄') !== -1) return txt
+    return '❄  ' + txt + '  ❄'
+  }
 
   function applyTokens(cfg) {
     if (!cfg.enabled) {
@@ -140,6 +216,10 @@
       root.removeAttribute('data-ana-showcase')
       root.removeAttribute('data-ana-glass')
       root.removeAttribute('data-ana-ornament')
+      root.removeAttribute('data-ana-composer')
+      root.removeAttribute('data-ana-hero')
+      root.removeAttribute('data-ana-hero-mark')
+      root.removeAttribute('data-ana-custom-hero')
       root.removeAttribute('data-ana-privacy')
       if (backdropEl) backdropEl.style.display = 'none'
       if (fgCanvasEl) fgCanvasEl.style.display = 'none'
@@ -154,11 +234,21 @@
     var pal = scene.palette || {}
     state.sparkRgb = pal.sparkRgb || '180, 236, 255'
 
+    var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
+    var heroStyle = cfg.heroStyle || 'cryo'
+    var heroMark = cfg.heroMark || 'cryo'
+    var customHeroTitle = typeof cfg.customHeroTitle === 'string' ? cfg.customHeroTitle.trim() : ''
+
     root.setAttribute('data-ana', 'on')
     root.setAttribute('data-ana-kb', cfg.kenBurns ? '1' : '0')
     root.setAttribute('data-ana-paused', cfg.paused ? '1' : '0')
     root.setAttribute('data-ana-glass', cfg.glassStyle || 'liquid')
     root.setAttribute('data-ana-ornament', cfg.crownOrnament === false ? '0' : '1')
+    root.setAttribute('data-ana-composer', composerStyle)
+    root.setAttribute('data-ana-hero', heroStyle)
+    root.setAttribute('data-ana-hero-mark', heroMark)
+    if (customHeroTitle) root.setAttribute('data-ana-custom-hero', '1')
+    else root.removeAttribute('data-ana-custom-hero')
     root.setAttribute('data-ana-privacy', cfg.privacyBlur ? '1' : '0')
     syncFavicon(cfg.customFavicon !== false)
 
@@ -208,7 +298,12 @@
       if (sbScene) sbScene.textContent = cfg.useCustomMedia ? '自定义' : scene.name
     }
     if (quoteTextEl) {
-      quoteTextEl.textContent = '❄  ' + (scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明') + '  ❄'
+      var customQ = typeof cfg.customQuote === 'string' ? cfg.customQuote.trim() : ''
+      var fallbackQ = scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明'
+      quoteTextEl.textContent = formatQuoteText(customQ || fallbackQ)
+    }
+    if (customHeroEl && customHeroTitle) {
+      customHeroEl.textContent = customHeroTitle
     }
     if (quoteEl && !cfg.heroQuote) {
       quoteEl.setAttribute('data-visible', '0')
@@ -625,21 +720,73 @@
       quoteEl.setAttribute('data-visible', showQuote ? '1' : '0')
     }
 
-    // Mount subtle royal Cryo Crown crest on composer card (survives React remounts)
+    // Mount Cryo Crown crest & 4-corner frost filigree on composer card (survives React remounts)
     try {
       var composerCard = document.querySelector('div[class*="_composer"] div[class*="_card"]')
-      if (composerCard && state.config.crownOrnament !== false) {
+      var cStyle = state.config.composerStyle || (state.config.crownOrnament === false ? 'minimal' : 'royal')
+      if (composerCard && cStyle !== 'minimal') {
         if (!crestEl) {
           crestEl = document.createElement('div')
           crestEl.id = 'anastasia-composer-crest'
           crestEl.setAttribute('aria-hidden', 'true')
-          crestEl.innerHTML = CREST_SVG
+        }
+        if (crestStyleMounted !== cStyle) {
+          crestEl.innerHTML = cStyle === 'crystal' ? CRYSTAL_CREST_SVG : ROYAL_CREST_SVG
+          crestStyleMounted = cStyle
         }
         if (crestEl.parentElement !== composerCard) {
           composerCard.appendChild(crestEl)
         }
-      } else if (crestEl && crestEl.parentNode) {
-        crestEl.parentNode.removeChild(crestEl)
+        if (!cornersEl) {
+          cornersEl = document.createElement('div')
+          cornersEl.id = 'anastasia-composer-corners'
+          cornersEl.setAttribute('aria-hidden', 'true')
+          cornersEl.innerHTML =
+            '<span class="ana-cc ana-cc-tl">' + CORNER_SVG + '</span>' +
+            '<span class="ana-cc ana-cc-tr">' + CORNER_SVG + '</span>' +
+            '<span class="ana-cc ana-cc-bl">' + CORNER_SVG + '</span>' +
+            '<span class="ana-cc ana-cc-br">' + CORNER_SVG + '</span>'
+        }
+        if (cornersEl.parentElement !== composerCard) {
+          composerCard.appendChild(cornersEl)
+        }
+      } else {
+        if (crestEl && crestEl.parentNode) crestEl.parentNode.removeChild(crestEl)
+        if (cornersEl && cornersEl.parentNode) cornersEl.parentNode.removeChild(cornersEl)
+      }
+    } catch (_) {}
+
+    // Mount Cryo Sigil mark in Hero headline & optional custom Hero title (zero mutation of React text nodes)
+    try {
+      var fishHitbox = document.querySelector('span[class*="_fishHitbox"]')
+      if (fishHitbox) {
+        if (!heroSigilEl) {
+          var tmp = document.createElement('div')
+          tmp.innerHTML = HERO_SIGIL_SVG
+          heroSigilEl = tmp.firstElementChild
+        }
+        if (heroSigilEl && heroSigilEl.parentElement !== fishHitbox) {
+          fishHitbox.appendChild(heroSigilEl)
+        }
+      }
+
+      var titleGroup = document.querySelector('span[class*="_titleGroup"]')
+      var customTitle = typeof state.config.customHeroTitle === 'string' ? state.config.customHeroTitle.trim() : ''
+      if (titleGroup && customTitle) {
+        if (!customHeroEl) {
+          customHeroEl = document.createElement('span')
+          customHeroEl.id = 'anastasia-custom-hero-text'
+        }
+        if (customHeroEl.textContent !== customTitle) {
+          customHeroEl.textContent = customTitle
+        }
+        if (customHeroEl.parentElement !== titleGroup) {
+          var badge = titleGroup.querySelector('span[class*="_previewBadge"]')
+          if (badge) titleGroup.insertBefore(customHeroEl, badge)
+          else titleGroup.appendChild(customHeroEl)
+        }
+      } else if (customHeroEl && customHeroEl.parentNode) {
+        customHeroEl.parentNode.removeChild(customHeroEl)
       }
     } catch (_) {}
 
@@ -674,11 +821,17 @@
     } catch (_) {}
   }
 
-  function patchConfig(patch) {
+  function isEditingDrawerInput() {
+    var active = document.activeElement
+    return Boolean(drawerEl && active && drawerEl.contains(active) && active.tagName === 'INPUT' && active.type === 'text')
+  }
+
+  function patchConfig(patch, opts) {
+    var skipRender = Boolean(opts && opts.skipDrawerRender)
     state.config = Object.assign({}, state.config, patch)
     applyTokens(state.config)
     syncMedia()
-    renderDrawer()
+    if (!skipRender && !isEditingDrawerInput()) renderDrawer()
     pollUiState()
     return fetch(state.routes.config, {
       method: 'POST',
@@ -692,7 +845,7 @@
           state.customMediaUrl = payload.customMediaUrl || ''
           applyTokens(state.config)
           syncMedia()
-          renderDrawer()
+          if (!skipRender && !isEditingDrawerInput()) renderDrawer()
           pollUiState()
           window.dispatchEvent(new CustomEvent('anastasia:synced', { detail: payload }))
         }
@@ -705,16 +858,21 @@
     if (!drawerEl) return
     var cfg = state.config
     var dark = isDarkMode()
+    var scene = getScene(cfg.scene)
     var surfaceKey = dark ? 'darkSurface' : 'lightSurface'
     var surfaceVal = Math.round(Number(cfg[surfaceKey]) * 100)
     var snowVal = Math.round(Number(cfg.snowDensity) * 100)
     var auroraVal = Math.round(Number(cfg.auroraIntensity) * 100)
+    var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
+    var heroStyle = cfg.heroStyle || 'cryo'
+    var heroMark = cfg.heroMark || 'cryo'
+    var defaultQuote = scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明'
 
     var sceneHtml = state.scenes
       .map(function (sc) {
         var sel = !cfg.useCustomMedia && cfg.scene === sc.id ? '1' : '0'
         return (
-          '<button type="button" class="ana-dw-scene" data-scene="' + sc.id + '" data-selected="' + sel + '" title="' + sc.subtitle + '">' +
+          '<button type="button" class="ana-dw-scene" data-scene="' + sc.id + '" data-selected="' + sel + '">' +
           '<img src="' + sc.thumb + '" alt="' + sc.name + '" loading="lazy"/>' +
           '<span>' + sc.name + '</span>' +
           '</button>'
@@ -729,15 +887,36 @@
       })
       .join('')
 
-    var glassOptions = [
+    var glassBtns = [
       { id: 'liquid', label: '液态冰晶' },
       { id: 'frosted', label: '霜雾磨砂' },
       { id: 'clear', label: '极净通透' },
     ]
-    var glassBtns = glassOptions
       .map(function (g) {
         var active = (cfg.glassStyle || 'liquid') === g.id ? '1' : '0'
         return '<button type="button" class="ana-dw-btn" data-glass="' + g.id + '" data-active="' + active + '">' + g.label + '</button>'
+      })
+      .join('')
+
+    var composerBtns = [
+      { id: 'royal', label: '👑 冰冠霜雕' },
+      { id: 'crystal', label: '💎 简约冰棱' },
+      { id: 'minimal', label: '纯净' },
+    ]
+      .map(function (c) {
+        var active = composerStyle === c.id ? '1' : '0'
+        return '<button type="button" class="ana-dw-btn" data-composer="' + c.id + '" data-active="' + active + '">' + c.label + '</button>'
+      })
+      .join('')
+
+    var heroBtns = [
+      { id: 'cryo', label: '❄ 至冬霜冕' },
+      { id: 'glass', label: '澄净柔光' },
+      { id: 'native', label: '原生' },
+    ]
+      .map(function (h) {
+        var active = heroStyle === h.id ? '1' : '0'
+        return '<button type="button" class="ana-dw-btn" data-hero="' + h.id + '" data-active="' + active + '">' + h.label + '</button>'
       })
       .join('')
 
@@ -749,6 +928,27 @@
       '<div class="ana-dw-grid">' + sceneHtml + '</div>' +
       '<div class="ana-dw-row">' + presetBtns + '</div>' +
       '<div class="ana-dw-row">' + glassBtns + '</div>' +
+      '<div class="ana-dw-section">' +
+      '<div class="ana-dw-label">输入框元素</div>' +
+      '<div class="ana-dw-row">' + composerBtns + '</div>' +
+      '</div>' +
+      '<div class="ana-dw-section">' +
+      '<div class="ana-dw-label">欢迎标题 & 徽标</div>' +
+      '<div class="ana-dw-row">' + heroBtns +
+      '<button type="button" class="ana-dw-btn" data-action="hero-mark" data-active="' + (heroMark === 'cryo' ? '1' : '0') + '">' + (heroMark === 'cryo' ? '❄ 冰晶徽' : '🐳 小鲸鱼') + '</button>' +
+      '</div>' +
+      '<div class="ana-dw-input-row">' +
+      '<input type="text" class="ana-dw-input" data-text="customHeroTitle" maxlength="48" placeholder="自定义欢迎标题（留空保持默认）" value="' + escapeAttr(cfg.customHeroTitle || '') + '"/>' +
+      (cfg.customHeroTitle ? '<button type="button" class="ana-dw-btn" data-clear-text="customHeroTitle">默认</button>' : '') +
+      '</div>' +
+      '</div>' +
+      '<div class="ana-dw-section">' +
+      '<div class="ana-dw-label">底部铭文（留空默认当前场景铭文）</div>' +
+      '<div class="ana-dw-input-row">' +
+      '<input type="text" class="ana-dw-input" data-text="customQuote" maxlength="120" placeholder="' + escapeAttr('默认：' + defaultQuote) + '" value="' + escapeAttr(cfg.customQuote || '') + '"/>' +
+      (cfg.customQuote ? '<button type="button" class="ana-dw-btn" data-clear-text="customQuote">默认</button>' : '') +
+      '</div>' +
+      '</div>' +
       '<div class="ana-dw-slider">' +
       '<div class="ana-dw-slider-head"><span>' + (dark ? '暗色画布不透明度' : '亮色画布不透明度') + '</span><span data-val="' + surfaceKey + '">' + surfaceVal + '%</span></div>' +
       '<input type="range" min="0" max="88" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
@@ -762,13 +962,12 @@
       '<input type="range" min="0" max="120" value="' + auroraVal + '" data-slider="auroraIntensity"/>' +
       '</div>' +
       '<div class="ana-dw-row">' +
-      '<button type="button" class="ana-dw-btn" data-action="quote" data-active="' + (cfg.heroQuote ? '1' : '0') + '">' + (cfg.heroQuote ? '💬 底部铭文:开' : '💬 底部铭文:关') + '</button>' +
-      '<button type="button" class="ana-dw-btn" data-action="ornament" data-active="' + (cfg.crownOrnament !== false ? '1' : '0') + '">👑 冰冠纹饰</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="quote" data-active="' + (cfg.heroQuote ? '1' : '0') + '">' + (cfg.heroQuote ? '💬 铭文:开' : '💬 铭文:关') + '</button>' +
       '<button type="button" class="ana-dw-btn" data-action="privacy" data-active="' + (cfg.privacyBlur ? '1' : '0') + '">🔒 隐私模糊</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="showcase">👁 赏图</button>' +
       '</div>' +
       '<div class="ana-dw-row">' +
-      '<button type="button" class="ana-dw-btn" data-action="showcase">👁 纯享赏图</button>' +
-      '<button type="button" class="ana-dw-btn" data-action="pause" data-active="' + (cfg.paused ? '1' : '0') + '">' + (cfg.paused ? '▶ 恢复' : '⏸ 暂停') + '</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="pause" data-active="' + (cfg.paused ? '1' : '0') + '">' + (cfg.paused ? '▶ 恢复动效' : '⏸ 暂停动效') + '</button>' +
       '<button type="button" class="ana-dw-btn" data-action="upload">🎬 视频/动图</button>' +
       (cfg.useCustomMedia ? '<button type="button" class="ana-dw-btn" data-action="clear-custom">用回内置</button>' : '') +
       '</div>'
@@ -793,6 +992,49 @@
         patchConfig({ glassStyle: btn.getAttribute('data-glass') })
       })
     })
+    drawerEl.querySelectorAll('[data-composer]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var next = btn.getAttribute('data-composer')
+        patchConfig({ composerStyle: next, crownOrnament: next !== 'minimal' })
+      })
+    })
+    drawerEl.querySelectorAll('[data-hero]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        patchConfig({ heroStyle: btn.getAttribute('data-hero') })
+      })
+    })
+    drawerEl.querySelectorAll('input[data-text]').forEach(function (inp) {
+      var key = inp.getAttribute('data-text')
+      var timer = 0
+      inp.addEventListener('input', function () {
+        var val = inp.value
+        var live = {}
+        live[key] = val
+        if (key === 'customQuote' && val.trim() && !state.config.heroQuote) {
+          live.heroQuote = true
+        }
+        state.config = Object.assign({}, state.config, live)
+        applyTokens(state.config)
+        pollUiState()
+        clearTimeout(timer)
+        timer = setTimeout(function () {
+          patchConfig(live, { skipDrawerRender: true })
+        }, 280)
+      })
+      inp.addEventListener('blur', function () {
+        setTimeout(function () {
+          if (state.drawerOpen && !isEditingDrawerInput()) renderDrawer()
+        }, 60)
+      })
+    })
+    drawerEl.querySelectorAll('[data-clear-text]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.getAttribute('data-clear-text')
+        var patch = {}
+        patch[key] = ''
+        patchConfig(patch)
+      })
+    })
     drawerEl.querySelectorAll('input[data-slider]').forEach(function (inp) {
       var key = inp.getAttribute('data-slider')
       var timer = 0
@@ -805,15 +1047,19 @@
         state.config = Object.assign({}, state.config, live)
         applyTokens(state.config)
         clearTimeout(timer)
-        timer = setTimeout(function () { patchConfig(live) }, 180)
+        timer = setTimeout(function () { patchConfig(live, { skipDrawerRender: true }) }, 180)
       })
     })
     var closeBtn = drawerEl.querySelector('[data-action="close"]')
     if (closeBtn) closeBtn.addEventListener('click', function () { toggleDrawer(false) })
+    var heroMarkBtn = drawerEl.querySelector('[data-action="hero-mark"]')
+    if (heroMarkBtn) {
+      heroMarkBtn.addEventListener('click', function () {
+        patchConfig({ heroMark: (state.config.heroMark || 'cryo') === 'cryo' ? 'fish' : 'cryo' })
+      })
+    }
     var quoteBtn = drawerEl.querySelector('[data-action="quote"]')
     if (quoteBtn) quoteBtn.addEventListener('click', function () { patchConfig({ heroQuote: !state.config.heroQuote }) })
-    var ornamentBtn = drawerEl.querySelector('[data-action="ornament"]')
-    if (ornamentBtn) ornamentBtn.addEventListener('click', function () { patchConfig({ crownOrnament: state.config.crownOrnament === false }) })
     var privacyBtn = drawerEl.querySelector('[data-action="privacy"]')
     if (privacyBtn) privacyBtn.addEventListener('click', function () { patchConfig({ privacyBlur: !state.config.privacyBlur }) })
     var showcaseBtn = drawerEl.querySelector('[data-action="showcase"]')
@@ -1086,7 +1332,7 @@
       }
       applyTokens(state.config)
       syncMedia()
-      if (state.drawerOpen) renderDrawer()
+      if (state.drawerOpen && !isEditingDrawerInput()) renderDrawer()
       pollUiState()
     })
 
