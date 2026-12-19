@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.6.1',
+    version: BOOT.version || '1.7.0',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -30,11 +30,13 @@
     currentMediaKey: '',
     drawerOpen: false,
     drawerAnchor: 'orb', // 'orb' | 'sidebar'
+    drawerTab: 'scene', // 'scene' | 'custom'
     showcase: false,
     thinking: false,
     visible: !document.hidden,
     sparkRgb: '180, 236, 255',
     rotateTimer: 0,
+    rafId: 0,
   }
 
   var root = document.documentElement
@@ -350,6 +352,7 @@
       if (sidebarBtnEl) sidebarBtnEl.setAttribute('data-hidden', '1')
       if (quoteEl) quoteEl.setAttribute('data-visible', '0')
       syncFavicon(false)
+      syncAnimLoop()
       return
     }
 
@@ -434,6 +437,7 @@
       quoteEl.setAttribute('data-visible', '0')
     }
     syncRotationTimer()
+    syncAnimLoop()
   }
 
   // ── Optional auto scene rotation ──
@@ -661,9 +665,30 @@
     }
   }
 
+  function shouldRunAnimLoop() {
+    return Boolean(state.config.enabled && state.visible && !state.config.paused)
+  }
+
+  function syncAnimLoop() {
+    if (shouldRunAnimLoop()) {
+      if (!state.rafId && canvasEl) {
+        lastFrameTime = 0
+        state.rafId = requestAnimationFrame(stepAnimation)
+      }
+    } else if (state.rafId) {
+      cancelAnimationFrame(state.rafId)
+      state.rafId = 0
+      if (ctx2d) ctx2d.clearRect(0, 0, width, height)
+      if (fgCtx2d) fgCtx2d.clearRect(0, 0, width, height)
+    }
+  }
+
   function stepAnimation(ts) {
-    requestAnimationFrame(stepAnimation)
-    if (!state.visible || !state.config.enabled) return
+    if (!shouldRunAnimLoop()) {
+      state.rafId = 0
+      return
+    }
+    state.rafId = requestAnimationFrame(stepAnimation)
 
     var dt = lastFrameTime ? Math.min(0.05, (ts - lastFrameTime) / 1000) : 0.016
     lastFrameTime = ts
@@ -827,18 +852,26 @@
       root.removeAttribute('data-ana-thinking')
     }
 
-    // Show subtle Cryo inscription quote ONLY on centered Hero screen (strict geometry check prevents ever overlapping bottom composer)
+    // Show subtle Cryo inscription quote ONLY on visible centered Hero screen (never bleeds onto Automation/Plugins/Active pages)
     if (quoteEl) {
       var showQuote = false
       if (state.config.heroQuote && !state.showcase) {
         try {
           var hasModal = Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'))
-          var card = document.querySelector('div[class*="_composer"] div[class*="_card"]')
-          if (!hasModal && card) {
-            var r = card.getBoundingClientRect()
-            // Hero composer sits centered in viewport with >= 140px empty space below it; active chat composer sits docked at bottom
-            var isCenteredHero = r.width > 200 && r.height > 40 && r.top > 120 && (window.innerHeight - r.bottom) > 140
-            showQuote = isCenteredHero
+          var subPageEl = document.querySelector('[class*="_listPane"], section[class*="_page"]')
+          var subPageVisible = Boolean(
+            subPageEl &&
+            subPageEl.offsetParent !== null &&
+            (typeof subPageEl.checkVisibility !== 'function' || subPageEl.checkVisibility()),
+          )
+          var card = document.querySelector('[data-phase="hero"] div[class*="_composer"] div[class*="_card"]')
+          if (!hasModal && !subPageVisible && card && card.offsetParent !== null) {
+            var cardVisible = typeof card.checkVisibility !== 'function' || card.checkVisibility()
+            if (cardVisible) {
+              var r = card.getBoundingClientRect()
+              var isCenteredHero = r.width > 200 && r.height > 40 && r.top > 120 && (window.innerHeight - r.bottom) > 140
+              showQuote = isCenteredHero
+            }
           }
         } catch (_) {}
       }
@@ -914,39 +947,9 @@
         customHeroEl.parentNode.removeChild(customHeroEl)
       }
 
-      // Mount Snezhnaya Hero Ornament (cryo: octagonal palace plaque + ice spear wings; glass: astral starline)
+      // Mount Snezhnaya Hero Ornament (0ms ResizeObserver alignment — zero flicker on resize or custom title edits)
       var headlineEl = document.querySelector('div[class*="_headline"]')
-      var hStyle = state.config.heroStyle || 'cryo'
-      if (headlineEl && hStyle !== 'native') {
-        if (!heroOrnEl) {
-          heroOrnEl = document.createElement('div')
-          heroOrnEl.id = 'anastasia-hero-ornament'
-          heroOrnEl.setAttribute('aria-hidden', 'true')
-        }
-        if (heroOrnEl.parentElement !== headlineEl) {
-          headlineEl.appendChild(heroOrnEl)
-        }
-        var hr = headlineEl.getBoundingClientRect()
-        var nextKey = hStyle === 'cryo'
-          ? 'cryo:' + Math.round(hr.width) + 'x' + Math.round(hr.height)
-          : 'glass'
-        if (heroOrnKey !== nextKey) {
-          heroOrnKey = nextKey
-          if (hStyle === 'cryo') {
-            heroOrnEl.innerHTML =
-              buildBevelFrameSvg(hr.width, hr.height) +
-              '<span class="ana-ho-wing ana-ho-wing-l">' + makeHeroWingSvg('l') + '</span>' +
-              '<span class="ana-ho-wing ana-ho-wing-r">' + makeHeroWingSvg('r') + '</span>' +
-              '<span class="ana-ho-top">' + HERO_TOP_CROWN_SVG + '</span>' +
-              '<span class="ana-ho-bottom">' + HERO_BOTTOM_DROP_SVG + '</span>'
-          } else {
-            heroOrnEl.innerHTML = HERO_STARLINE_SVG
-          }
-        }
-      } else if (heroOrnEl && heroOrnEl.parentNode) {
-        heroOrnEl.parentNode.removeChild(heroOrnEl)
-        heroOrnKey = ''
-      }
+      syncHeroOrnament(headlineEl)
     } catch (_) {}
 
     // Mount native Sidebar-Footer quick trigger right above footer/More (open-sea pattern)
@@ -981,6 +984,56 @@
 
     // Smart Cryo optical depth: gently soften backdrop (+2.5px) only during scrolled/long active chats
     syncSmartDepth()
+  }
+
+  var heroResizeObs = null
+  var observedHeadlineEl = null
+  function syncHeroOrnament(headlineEl) {
+    try {
+      var hStyle = state.config.heroStyle || 'cryo'
+      if (headlineEl && hStyle !== 'native' && state.config.enabled) {
+        if (!heroOrnEl) {
+          heroOrnEl = document.createElement('div')
+          heroOrnEl.id = 'anastasia-hero-ornament'
+          heroOrnEl.setAttribute('aria-hidden', 'true')
+        }
+        if (heroOrnEl.parentElement !== headlineEl) {
+          headlineEl.appendChild(heroOrnEl)
+        }
+        if (typeof ResizeObserver === 'function' && observedHeadlineEl !== headlineEl) {
+          if (heroResizeObs) heroResizeObs.disconnect()
+          observedHeadlineEl = headlineEl
+          heroResizeObs = new ResizeObserver(function () {
+            if (observedHeadlineEl) syncHeroOrnament(observedHeadlineEl)
+          })
+          heroResizeObs.observe(headlineEl)
+        }
+        var hr = headlineEl.getBoundingClientRect()
+        var nextKey = hStyle === 'cryo'
+          ? 'cryo:' + Math.round(hr.width) + 'x' + Math.round(hr.height)
+          : 'glass'
+        if (heroOrnKey !== nextKey) {
+          heroOrnKey = nextKey
+          if (hStyle === 'cryo') {
+            heroOrnEl.innerHTML =
+              buildBevelFrameSvg(hr.width, hr.height) +
+              '<span class="ana-ho-wing ana-ho-wing-l">' + makeHeroWingSvg('l') + '</span>' +
+              '<span class="ana-ho-wing ana-ho-wing-r">' + makeHeroWingSvg('r') + '</span>' +
+              '<span class="ana-ho-top">' + HERO_TOP_CROWN_SVG + '</span>' +
+              '<span class="ana-ho-bottom">' + HERO_BOTTOM_DROP_SVG + '</span>'
+          } else {
+            heroOrnEl.innerHTML = HERO_STARLINE_SVG
+          }
+        }
+      } else {
+        if (heroOrnEl && heroOrnEl.parentNode) heroOrnEl.parentNode.removeChild(heroOrnEl)
+        heroOrnKey = ''
+        if (heroResizeObs) {
+          heroResizeObs.disconnect()
+          observedHeadlineEl = null
+        }
+      }
+    } catch (_) {}
   }
 
   var focusedCardEl = null
@@ -1135,14 +1188,33 @@
       })
       .join('')
 
-    drawerEl.innerHTML =
-      '<div class="ana-dw-head">' +
-      '<div><div class="ana-dw-title">❄ 霜冕昭苏 · 安娜丝塔夏</div><div class="ana-dw-sub">Alt+A 面板 · Alt+V 赏图 · Alt+P 隐私</div></div>' +
-      '<button type="button" class="ana-dw-btn" data-action="close">✕</button>' +
-      '</div>' +
+    var tab = state.drawerTab === 'custom' ? 'custom' : 'scene'
+
+    var sceneBody =
       '<div class="ana-dw-grid">' + sceneHtml + '</div>' +
       '<div class="ana-dw-row">' + presetBtns + '</div>' +
       '<div class="ana-dw-row">' + glassBtns + '</div>' +
+      '<div class="ana-dw-slider">' +
+      '<div class="ana-dw-slider-head"><span>' + (dark ? '暗色画布不透明度' : '亮色画布不透明度') + '</span><span data-val="' + surfaceKey + '">' + surfaceVal + '%</span></div>' +
+      '<input type="range" min="0" max="88" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
+      '</div>' +
+      '<div class="ana-dw-slider">' +
+      '<div class="ana-dw-slider-head"><span>飘雪与冰晶密度</span><span data-val="snowDensity">' + snowVal + '%</span></div>' +
+      '<input type="range" min="0" max="150" value="' + snowVal + '" data-slider="snowDensity"/>' +
+      '</div>' +
+      '<div class="ana-dw-slider">' +
+      '<div class="ana-dw-slider-head"><span>至冬极光强度</span><span data-val="auroraIntensity">' + auroraVal + '%</span></div>' +
+      '<input type="range" min="0" max="120" value="' + auroraVal + '" data-slider="auroraIntensity"/>' +
+      '</div>' +
+      '<div class="ana-dw-row">' +
+      '<button type="button" class="ana-dw-btn" data-action="showcase">👁 赏图</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="pause" data-active="' + (cfg.paused ? '1' : '0') + '">' + (cfg.paused ? '▶ 恢复' : '⏸ 暂停') + '</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="privacy" data-active="' + (cfg.privacyBlur ? '1' : '0') + '">🔒 隐私</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="upload">🎬 视频/动图</button>' +
+      (cfg.useCustomMedia ? '<button type="button" class="ana-dw-btn" data-action="clear-custom">用回内置</button>' : '') +
+      '</div>'
+
+    var customBody =
       '<div class="ana-dw-section">' +
       '<div class="ana-dw-label">聊天阅读护眼（仅对话页生效，首页保持全透）</div>' +
       '<div class="ana-dw-row">' + chatBtns + '</div>' +
@@ -1168,28 +1240,28 @@
       (cfg.customQuote ? '<button type="button" class="ana-dw-btn" data-clear-text="customQuote">默认</button>' : '') +
       '</div>' +
       '</div>' +
-      '<div class="ana-dw-slider">' +
-      '<div class="ana-dw-slider-head"><span>' + (dark ? '暗色画布不透明度' : '亮色画布不透明度') + '</span><span data-val="' + surfaceKey + '">' + surfaceVal + '%</span></div>' +
-      '<input type="range" min="0" max="88" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
-      '</div>' +
-      '<div class="ana-dw-slider">' +
-      '<div class="ana-dw-slider-head"><span>飘雪与冰晶密度</span><span data-val="snowDensity">' + snowVal + '%</span></div>' +
-      '<input type="range" min="0" max="150" value="' + snowVal + '" data-slider="snowDensity"/>' +
-      '</div>' +
-      '<div class="ana-dw-slider">' +
-      '<div class="ana-dw-slider-head"><span>至冬极光强度</span><span data-val="auroraIntensity">' + auroraVal + '%</span></div>' +
-      '<input type="range" min="0" max="120" value="' + auroraVal + '" data-slider="auroraIntensity"/>' +
-      '</div>' +
       '<div class="ana-dw-row">' +
-      '<button type="button" class="ana-dw-btn" data-action="quote" data-active="' + (cfg.heroQuote ? '1' : '0') + '">' + (cfg.heroQuote ? '💬 铭文:开' : '💬 铭文:关') + '</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="quote" data-active="' + (cfg.heroQuote ? '1' : '0') + '">' + (cfg.heroQuote ? '💬 底部铭文:开' : '💬 底部铭文:关') + '</button>' +
       '<button type="button" class="ana-dw-btn" data-action="privacy" data-active="' + (cfg.privacyBlur ? '1' : '0') + '">🔒 隐私模糊</button>' +
-      '<button type="button" class="ana-dw-btn" data-action="showcase">👁 赏图</button>' +
-      '</div>' +
-      '<div class="ana-dw-row">' +
-      '<button type="button" class="ana-dw-btn" data-action="pause" data-active="' + (cfg.paused ? '1' : '0') + '">' + (cfg.paused ? '▶ 恢复动效' : '⏸ 暂停动效') + '</button>' +
-      '<button type="button" class="ana-dw-btn" data-action="upload">🎬 视频/动图</button>' +
-      (cfg.useCustomMedia ? '<button type="button" class="ana-dw-btn" data-action="clear-custom">用回内置</button>' : '') +
       '</div>'
+
+    drawerEl.innerHTML =
+      '<div class="ana-dw-head">' +
+      '<div><div class="ana-dw-title">❄ 霜冕昭苏 · 安娜丝塔夏</div><div class="ana-dw-sub">Alt+A 面板 · Alt+V 赏图 · Alt+P 隐私</div></div>' +
+      '<button type="button" class="ana-dw-btn" data-action="close">✕</button>' +
+      '</div>' +
+      '<div class="ana-dw-tabs">' +
+      '<button type="button" class="ana-dw-tab" data-dw-tab="scene" data-active="' + (tab === 'scene' ? '1' : '0') + '">🎨 场景与质感</button>' +
+      '<button type="button" class="ana-dw-tab" data-dw-tab="custom" data-active="' + (tab === 'custom' ? '1' : '0') + '">✨ 元素与阅读</button>' +
+      '</div>' +
+      (tab === 'custom' ? customBody : sceneBody)
+
+    drawerEl.querySelectorAll('[data-dw-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.drawerTab = btn.getAttribute('data-dw-tab') || 'scene'
+        renderDrawer()
+      })
+    })
 
     drawerEl.querySelectorAll('[data-scene]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1494,13 +1566,19 @@
       root.removeAttribute('data-ana-typing')
     }, true)
 
-    // Keyboard shortcuts: Alt+A (drawer), Alt+V (showcase), Alt+P (privacy blur), Escape
+    // Keyboard shortcuts: Alt+A (drawer), Alt+V (showcase, guarded while typing), Alt+P (privacy blur), Escape
+    function isTypingTarget(el) {
+      if (!el || !(el instanceof HTMLElement)) return false
+      var tag = el.tagName
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable
+    }
     window.addEventListener('keydown', function (e) {
       if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyA' || e.key === 'a' || e.key === 'A')) {
         e.preventDefault()
         state.drawerAnchor = 'orb'
         toggleDrawer()
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyV' || e.key === 'v' || e.key === 'V')) {
+        if (isTypingTarget(e.target)) return
         e.preventDefault()
         setShowcase(!state.showcase)
       } else if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyP' || e.key === 'p' || e.key === 'P')) {
@@ -1556,6 +1634,7 @@
     document.addEventListener('visibilitychange', function () {
       state.visible = !document.hidden
       if (state.visible) lastFrameTime = 0
+      syncAnimLoop()
     })
 
     window.addEventListener('anastasia:apply', function (e) {
@@ -1583,7 +1662,7 @@
     mountCurtainIfNeeded()
     pollUiState()
     setInterval(pollUiState, 900)
-    requestAnimationFrame(stepAnimation)
+    syncAnimLoop()
   }
 
   applyTokens(state.config)

@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.6.1 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.7.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -959,11 +959,15 @@ html[data-ana="on"][data-ana-glass="clear"] div[class*="_composer"] div[class*="
   backdrop-filter: blur(10px) saturate(1.22);
 }
 
-/* ── 9C. 隐私模糊模式 Alt+P（借鉴 dsh-shenhai-skin：截图/录屏一键保护侧栏工作区与会话名） ── */
+/* ── 9C. 隐私模糊模式 Alt+P（全链路保护：侧栏工作区/会话名 + 顶栏会话标题 + 右上 Environment 路径） ── */
 html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_tree"],
 html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_workspace"],
 html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_session"],
-html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"] {
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"],
+html[data-ana="on"][data-ana-privacy="1"] header[class*="_header"] [class*="_crumbs"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_projectRow"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_folder"] ~ [class*="_name"],
+html[data-ana="on"][data-ana-privacy="1"] [class*="_parent"] {
   filter: blur(5px);
   transition: filter 200ms ease;
 }
@@ -971,7 +975,11 @@ html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"
 html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_tree"]:hover,
 html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_workspace"]:hover,
 html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_session"]:hover,
-html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"]:hover {
+html[data-ana="on"][data-ana-privacy="1"] [class*="_sidebarCol"] [class*="_list"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] header[class*="_header"] [class*="_crumbs"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_projectRow"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_folder"] ~ [class*="_name"]:hover,
+html[data-ana="on"][data-ana-privacy="1"] [class*="_parent"]:hover {
   filter: blur(0);
 }
 
@@ -1874,6 +1882,144 @@ html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_ca
   border-radius: 9px;
 }
 
+/* ── 11C. Automation tasks（定时任务页）：悬浮冰晶卡与清晰可读搜索/空态/推荐卡片 ── */
+html[data-ana="on"] [class*="_listPane"] [class*="_pageHeading"] h1,
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.94), 0 0 18px rgba(242, 248, 255, 0.9);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_pageHeading"] h1,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  text-shadow: 0 2px 12px rgba(3, 10, 24, 0.88), 0 0 18px rgba(4, 14, 30, 0.76);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(250, 253, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationsHeading"] {
+  background: rgba(10, 22, 44, 0.66);
+  border-color: rgba(155, 222, 255, 0.24);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_filterTabs"],
+html[data-ana="on"] [class*="_listPane"] [class*="_searchField"] {
+  background: rgba(250, 253, 255, 0.74) !important;
+  border: 1px solid rgba(28, 108, 204, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 4px 16px -10px rgba(10, 42, 92, 0.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_filterTabs"] {
+  width: fit-content;
+  padding: 3px 6px;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_filterTabs"],
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_searchField"] {
+  background: rgba(9, 21, 44, 0.72) !important;
+  border-color: rgba(155, 222, 255, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.14), 0 6px 20px -10px rgba(2, 8, 22, 0.5);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_empty"]:not([class*="_emptyIllustration"]):not([class*="_emptyTitle"]):not([class*="_emptyAction"]):not([class*="_emptyGlyph"]) {
+  width: fit-content;
+  margin: 12px auto 20px !important;
+  padding: 18px 32px !important;
+  border-radius: 18px;
+  background: rgba(250, 253, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 32px -16px rgba(10, 42, 92, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_empty"]:not([class*="_emptyIllustration"]):not([class*="_emptyTitle"]):not([class*="_emptyAction"]):not([class*="_emptyGlyph"]) {
+  background: rgba(9, 21, 44, 0.74);
+  border-color: rgba(155, 222, 255, 0.24);
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.16), 0 14px 36px -16px rgba(2, 8, 22, 0.56);
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationGrid"] > *,
+html[data-ana="on"] [class*="_listPane"] [class*="_listRows"] > * {
+  padding: 14px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(250, 253, 255, 0.76) !important;
+  border: 1px solid rgba(28, 108, 204, 0.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 22px -14px rgba(10, 42, 92, 0.2) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html[data-ana="on"] [class*="_listPane"] [class*="_recommendationGrid"] > *:hover,
+html[data-ana="on"] [class*="_listPane"] [class*="_listRows"] > *:hover {
+  transform: translateY(-1px);
+  background: rgba(253, 255, 255, 0.9) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 44%, rgba(255, 255, 255, 0.92)) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationGrid"] > *,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_listRows"] > * {
+  background: rgba(9, 21, 44, 0.74) !important;
+  border-color: rgba(155, 222, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.14), 0 10px 26px -14px rgba(2, 8, 22, 0.56) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_recommendationGrid"] > *:hover,
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_listPane"] [class*="_listRows"] > *:hover {
+  background: rgba(13, 29, 58, 0.88) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent) !important;
+}
+
+/* ── 11D. Trajectory（轨迹视图）、右侧边栏（文件/终端/预览）与审批卡：高对比液态霜玻璃统一 ── */
+html[data-ana="on"] div[class*="_root"]:has(> div[class*="_ledger"]) {
+  background: rgba(246, 251, 255, 0.74) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.24);
+  backdrop-filter: blur(14px) saturate(1.24);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_root"]:has(> div[class*="_ledger"]) {
+  background: rgba(8, 19, 40, 0.76) !important;
+}
+
+html[data-ana="on"] div[class*="_ledger"],
+html[data-ana="on"] div[class*="_ledger"] > div {
+  background-color: transparent !important;
+}
+
+html[data-ana="on"] [data-sidebar-right-open] [data-dockkit-host="dock"] {
+  background: rgba(247, 251, 255, 0.84) !important;
+  border-left: 1px solid rgba(28, 108, 204, 0.16) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.28);
+  backdrop-filter: blur(16px) saturate(1.28);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-sidebar-right-open] [data-dockkit-host="dock"] {
+  background: rgba(8, 19, 40, 0.84) !important;
+  border-left: 1px solid rgba(155, 222, 255, 0.2) !important;
+}
+
+html[data-ana="on"] div[class*="_card"]:has(> div[class*="_strip"]) {
+  background: rgba(251, 254, 255, 0.9) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_card"]:has(> div[class*="_strip"]) {
+  background: rgba(9, 21, 44, 0.88) !important;
+}
+
 /* ── 12. 空会话首页「霜冕微语」底部铭文（支持悬停点 × 或快捷面板一键关闭） ── */
 #anastasia-hero-quote {
   position: fixed;
@@ -2090,6 +2236,40 @@ body:not([data-ds-dark-theme]) #anastasia-drawer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.ana-dw-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(120, 200, 255, 0.1);
+  border: 1px solid rgba(130, 206, 255, 0.22);
+}
+
+.ana-dw-tab {
+  border: none;
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.76;
+  transition: background 150ms ease, opacity 150ms ease, color 150ms ease;
+}
+
+.ana-dw-tab:hover {
+  opacity: 1;
+}
+
+.ana-dw-tab[data-active="1"] {
+  opacity: 1;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
 }
 
 .ana-dw-title {
