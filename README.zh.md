@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.4.0`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.4.1`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,7 +37,7 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.4.0/dsh-theme-anastasia-1.4.0.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.4.1/dsh-theme-anastasia-1.4.1.tgz
 ```
 
 ## 核心特性

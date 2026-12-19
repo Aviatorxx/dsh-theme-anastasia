@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.4.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.4.1 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -825,6 +825,112 @@ html[data-ana="on"] ::-webkit-scrollbar-thumb {
 
 html[data-ana="on"] ::-webkit-scrollbar-thumb:hover {
   background: var(--dsw-alias-scrollbar-hover-l1);
+}
+
+/* ── 11B. Plugins 页面专属冰霜磨砂卡片优化（仅作用于原生 Plugins 已安装页，绝不影响 Plugin Market 与对话首页） ── */
+html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageBar"] {
+  background: linear-gradient(
+    180deg,
+    rgba(244, 249, 255, 0.72) 0%,
+    rgba(244, 249, 255, 0.44) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.28);
+  backdrop-filter: blur(14px) saturate(1.28);
+  border-bottom: 1px solid rgba(25, 102, 196, 0.14);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageBar"] {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 17, 34, 0.68) 0%,
+    rgba(8, 17, 34, 0.42) 100%
+  ) !important;
+  border-bottom: 1px solid rgba(150, 218, 255, 0.16);
+}
+
+html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageTitle"],
+html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageIntro"] {
+  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.82);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageTitle"],
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageIntro"] {
+  text-shadow: 0 1px 8px rgba(3, 10, 24, 0.72);
+}
+
+/* Refresh 按钮补一层清晰磨砂底，避免透明字被亮色背景吞掉 */
+html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) button[class*="_addButton"] {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(25, 102, 196, 0.22) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) button[class*="_addButton"] {
+  background: rgba(140, 212, 255, 0.12) !important;
+  border-color: rgba(162, 224, 255, 0.26) !important;
+}
+
+/* Plugins 分组容器：每个分组套一层通透冰晶磨砂卡片，四周留白透出完整原画，内部文字 100% 锐利 */
+html[data-ana="on"] [class*="_installedPanel"] {
+  padding-bottom: 36px;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] > section[class*="_group"] {
+  background: rgba(248, 252, 255, 0.82) !important;
+  border: 1px solid rgba(25, 102, 196, 0.18) !important;
+  border-radius: 16px;
+  padding: 16px 20px 12px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 12px 34px -18px rgba(10, 34, 72, 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.32);
+  backdrop-filter: blur(18px) saturate(1.32);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] > section[class*="_group"] {
+  background: rgba(10, 20, 40, 0.72) !important;
+  border: 1px solid rgba(150, 218, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(210, 240, 255, 0.14),
+    0 16px 40px -18px rgba(2, 8, 22, 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.34);
+  backdrop-filter: blur(18px) saturate(1.34);
+}
+
+html[data-ana="on"] [class*="_installedPanel"] [class*="_groupHead"] {
+  padding-bottom: 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--ana-hairline);
+}
+
+html[data-ana="on"] [class*="_installedPanel"] [class*="_groupTitle"] {
+  color: var(--dsw-alias-label-primary) !important;
+  font-weight: 600;
+}
+
+/* 修正 ul 内 li 的负边距溢出，让每一行在磨砂卡片内对齐工整、悬停有冰蓝反馈 */
+html[data-ana="on"] [class*="_installedPanel"] ul[class*="_cards"] {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] li[class*="_card"] {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  width: 100% !important;
+  border-radius: 12px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] li[class*="_card"]:hover {
+  background: rgba(20, 98, 192, 0.08) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] li[class*="_card"]:hover {
+  background: rgba(135, 212, 255, 0.11) !important;
 }
 
 /* ── 12. 空会话首页「霜冕微语」底部铭文（支持悬停点 × 或快捷面板一键关闭） ── */

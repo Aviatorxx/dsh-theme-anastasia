@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.4.0 — Browser live visual engine.
+ * dsh-theme-anastasia v1.4.1 — Browser live visual engine.
  *
  * Highlights:
  *  - Per-scene adaptive Cryo palette & aurora hue sync
@@ -16,7 +16,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.4.0',
+    version: BOOT.version || '1.4.1',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
