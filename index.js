@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.5.1 — Host side plugin.
+ * dsh-theme-anastasia v1.5.2 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.5.1'
+export const VERSION = '1.5.2'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -160,6 +160,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   composerStyle: 'royal', // 'royal' | 'crystal' | 'minimal'
   heroStyle: 'cryo', // 'cryo' | 'glass' | 'native'
   heroMark: 'cryo', // 'cryo' | 'fish'
+  chatReadability: 'cards', // 'cards' | 'column' | 'clear'
   customHeroTitle: '', // '' = keep native DSH headline
   customQuote: '', // '' = default current scene quote
   darkSurface: 0.12,
@@ -244,6 +245,7 @@ function sanitizeConfig(raw) {
   const composerStyle = ['royal', 'crystal', 'minimal'].includes(src.composerStyle) ? src.composerStyle : fallbackComposer
   const heroStyle = ['cryo', 'glass', 'native'].includes(src.heroStyle) ? src.heroStyle : DEFAULT_CONFIG.heroStyle
   const heroMark = ['cryo', 'fish'].includes(src.heroMark) ? src.heroMark : DEFAULT_CONFIG.heroMark
+  const chatReadability = ['cards', 'column', 'clear'].includes(src.chatReadability) ? src.chatReadability : DEFAULT_CONFIG.chatReadability
   const customHeroTitle = sanitizeText(src.customHeroTitle, 48)
   const customQuote = sanitizeText(src.customQuote, 120)
   // Upgrade old v1.2 default opacities seamlessly into v1.3+ full-bleed glass
@@ -261,6 +263,7 @@ function sanitizeConfig(raw) {
     composerStyle,
     heroStyle,
     heroMark,
+    chatReadability,
     customHeroTitle,
     customQuote,
     darkSurface: legacyDefaultOpacities ? DEFAULT_CONFIG.darkSurface : clamp(src.darkSurface, 0, 0.9, DEFAULT_CONFIG.darkSurface),

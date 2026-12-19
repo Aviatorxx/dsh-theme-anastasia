@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.5.1 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.5.2 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -1293,16 +1293,238 @@ html[data-ana-paused="1"] div[class*="_composer"] div[class*="_card"]::after {
   animation-play-state: paused !important;
 }
 
-/* ── 11. 对话气泡 & Markdown 排版工艺 ── */
-/* 限定 div，避免误伤 Tooltip 的 span[class*="_bubble"] */
+/* ── 11. 对话页智能分级阅读系统（首页 Hero 0 干扰，活跃对话页 3 档优雅可读性：cards / column / clear） ── */
+
+/* 11.1 用户消息气泡：更晶莹锐利的冰蓝玻璃态（限定 div，避免误伤 Tooltip span[class*="_bubble"]） */
 html[data-ana="on"] div[class*="_bubble"] {
-  border-radius: 14px;
-  border: 1px solid var(--ana-hairline);
+  border-radius: 15px;
+  background: linear-gradient(145deg, rgba(226, 241, 255, 0.88), rgba(212, 234, 255, 0.82)) !important;
+  border: 1px solid rgba(28, 108, 204, 0.22);
+  -webkit-backdrop-filter: blur(16px) saturate(1.32);
+  backdrop-filter: blur(16px) saturate(1.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 24px -12px rgba(8, 34, 78, 0.22);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] div[class*="_bubble"] {
+  background: linear-gradient(145deg, rgba(16, 40, 78, 0.8), rgba(10, 26, 54, 0.74)) !important;
+  border-color: rgba(155, 222, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 246, 255, 0.2),
+    0 10px 28px -12px rgba(2, 8, 24, 0.52);
+}
+
+/* 11.2 活跃对话顶栏（Greeting / Standard mode / Chat / Trajectory）：由上而下自然羽化霜雾，无生硬横切条 */
+html[data-ana="on"] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"]) {
+  position: relative;
+  z-index: 6;
+  border-bottom: 1px solid rgba(28, 106, 198, 0.14) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"]) {
+  border-bottom: 1px solid rgba(155, 222, 255, 0.16) !important;
+}
+
+html[data-ana="on"] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 252, 255, 0.84) 0%,
+    rgba(242, 249, 255, 0.68) 78%,
+    rgba(242, 249, 255, 0.24) 100%
+  );
   -webkit-backdrop-filter: blur(14px) saturate(1.28);
   backdrop-filter: blur(14px) saturate(1.28);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] header[class*="_header"]:not([class*="_headerBlank"])::before {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 17, 36, 0.82) 0%,
+    rgba(9, 21, 44, 0.64) 78%,
+    rgba(9, 21, 44, 0.22) 100%
+  );
+}
+
+/* 11.3 底部统计条 Dock（1 turns · 60 tok/s · Cache hit）：收束为悬浮冰晶胶囊，告别融进背景裙摆 */
+html[data-ana="on"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:not(:empty):not(:has(> [class*="_preview"])) {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 4px auto 2px;
+  padding: 2px 12px !important;
+  min-height: 24px !important;
+  border-radius: 999px;
+  background: rgba(248, 252, 255, 0.82);
+  border: 1px solid rgba(28, 108, 204, 0.2);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 8px 24px -12px rgba(4, 16, 36, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px -8px rgba(10, 42, 92, 0.22);
+  -webkit-backdrop-filter: blur(12px) saturate(1.28);
+  backdrop-filter: blur(12px) saturate(1.28);
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] div[class*="_composer"] div[class*="_dock"]:not(:empty):not(:has(> [class*="_preview"])) {
+  background: rgba(8, 20, 42, 0.78);
+  border-color: rgba(155, 222, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.16),
+    0 6px 18px -8px rgba(2, 8, 22, 0.55);
+}
+
+html[data-ana="on"] [data-phase="active"] div[class*="_composer"] div[class*="_dock"] [class*="_pill"] {
+  color: #16365c !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] div[class*="_composer"] div[class*="_dock"] [class*="_pill"] {
+  color: #d0e8ff !important;
+}
+
+/* 11.4 思考耗时按钮（Completed in 4s）& 操作/Usage 栏（复制/点赞/Usage 22.6K tok）：统一收为轻透冰晶微胶囊 */
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] button[data-turn-process] {
+  width: fit-content !important;
+  height: auto !important;
+  padding: 4px 12px !important;
+  margin-bottom: 2px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(28, 108, 204, 0.2) !important;
+  background: rgba(248, 253, 255, 0.8) !important;
+  color: #153760 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 14px -8px rgba(10, 44, 96, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.28);
+  backdrop-filter: blur(12px) saturate(1.28);
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] button[data-turn-process]:hover:not(:disabled) {
+  background: rgba(252, 254, 255, 0.92) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 46%, transparent) !important;
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data-phase="active"] button[data-turn-process] {
+  background: rgba(9, 22, 46, 0.76) !important;
+  border-color: rgba(155, 222, 255, 0.26) !important;
+  color: #d0e9ff !important;
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.16),
+    0 6px 18px -8px rgba(2, 8, 22, 0.48);
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] [data-turn-tail] > div:last-child,
+html[data-ana="on"]:not([data-ana-chat="column"]) [data-phase="active"] [class*="_userRow"] > div:last-child:not([class*="_userStack"]) {
+  width: fit-content;
+  margin-left: 0 !important;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(248, 253, 255, 0.78);
+  border: 1px solid rgba(28, 108, 204, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    0 4px 12px -8px rgba(10, 44, 96, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+}
+
+html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data-phase="active"] [data-turn-tail] > div:last-child,
+html[data-ana="on"]:not([data-ana-chat="column"]) body[data-ds-dark-theme] [data-phase="active"] [class*="_userRow"] > div:last-child:not([class*="_userStack"]) {
+  background: rgba(9, 21, 44, 0.74);
+  border-color: rgba(155, 222, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.14),
+    0 6px 16px -8px rgba(2, 8, 22, 0.48);
+}
+
+/* ══ 模式 1：❄ 冰晶卡片（cards · 默认）—— 有字处成冰晶阅读卡，无字处 100% 透原画 ══ */
+html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: linear-gradient(148deg, rgba(252, 254, 255, 0.84) 0%, rgba(240, 248, 255, 0.76) 100%);
+  border: 1px solid rgba(28, 108, 204, 0.18);
+  border-left: 3px solid color-mix(in srgb, var(--ana-accent) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 10px 30px -16px rgba(10, 40, 88, 0.22);
+  -webkit-backdrop-filter: blur(18px) saturate(1.32);
+  backdrop-filter: blur(18px) saturate(1.32);
+}
+
+html[data-ana="on"][data-ana-chat="cards"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind="assistant-step"]:not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: linear-gradient(148deg, rgba(9, 21, 44, 0.8) 0%, rgba(12, 27, 56, 0.72) 100%);
+  border-color: rgba(155, 222, 255, 0.22);
+  border-left: 3px solid color-mix(in srgb, var(--ana-accent) 82%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 246, 255, 0.16),
+    0 14px 36px -16px rgba(2, 8, 24, 0.56);
+}
+
+/* 展开的思考过程 / 工具调用过程行（折叠态 data-turn-process-hidden 时绝不留空白残影） */
+html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="cards"] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(248, 252, 255, 0.76);
+  border: 1px solid rgba(28, 108, 204, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.26);
+  backdrop-filter: blur(14px) saturate(1.26);
+}
+
+html[data-ana="on"][data-ana-chat="cards"] body[data-ds-dark-theme] [data-phase="active"] [data-turn-process-member]:not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)),
+html[data-ana="on"][data-ana-chat="cards"] body[data-ds-dark-theme] [data-phase="active"] [data-chat-flow-kind]:not([data-chat-flow-kind="user"]):not([data-chat-flow-kind="turn-process"]):not([data-chat-flow-kind="turn-tail"]):not([data-chat-flow-kind="assistant-step"]):not([data-turn-process-member]):not([data-turn-process-hidden]):not([hidden]):not(:empty):not(:has(> [data-slot="conversation.chat.node"]:empty)) {
+  background: rgba(8, 19, 40, 0.72);
+  border-color: rgba(155, 222, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(218, 245, 255, 0.12);
+}
+
+/* ══ 模式 2：📖 霜纱卷轴（column）—— 居中连续冰纱阅读卷轴，两侧留白通透赏图 ══ */
+html[data-ana="on"][data-ana-chat="column"] [data-phase="active"] [class*="_column"] {
+  padding: 20px 24px 26px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(250, 253, 255, 0.82) 0%, rgba(242, 249, 255, 0.76) 100%);
+  border: 1px solid rgba(28, 108, 204, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 18px 48px -20px rgba(10, 38, 86, 0.24);
+  -webkit-backdrop-filter: blur(18px) saturate(1.28);
+  backdrop-filter: blur(18px) saturate(1.28);
+}
+
+html[data-ana="on"][data-ana-chat="column"] body[data-ds-dark-theme] [data-phase="active"] [class*="_column"] {
+  background: linear-gradient(180deg, rgba(8, 19, 40, 0.8) 0%, rgba(10, 23, 48, 0.74) 100%);
+  border-color: rgba(155, 222, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(218, 245, 255, 0.16),
+    0 22px 54px -20px rgba(2, 8, 24, 0.6);
+}
+
+/* ══ 模式 3：✨ 澄净无框（clear）—— 零正文卡片，强化护眼背光阴影 ══ */
+html[data-ana="on"][data-ana-chat="clear"] [data-phase="active"] [class*="_column"] {
+  text-shadow:
+    0 1px 8px rgba(255, 255, 255, 0.98),
+    0 0 18px rgba(244, 250, 255, 0.96),
+    0 0 28px rgba(236, 246, 255, 0.88);
+}
+
+html[data-ana="on"][data-ana-chat="clear"] body[data-ds-dark-theme] [data-phase="active"] [class*="_column"] {
+  text-shadow:
+    0 1px 8px rgba(3, 10, 26, 0.98),
+    0 0 18px rgba(4, 14, 34, 0.92),
+    0 0 28px rgba(5, 16, 38, 0.82);
+}
+
+/* Markdown 表格与代码在半透冰晶阅读卡里保持锐利边界 */
+html[data-ana="on"] [data-phase="active"] .md-table-wide table {
+  background: rgba(255, 255, 255, 0.56);
+  border-radius: 10px;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] [data-phase="active"] .md-table-wide table {
+  background: rgba(7, 16, 34, 0.54);
 }
 
 /* Markdown 代码块：只描外层 .md-code-block，消除内部 pre 双重边框 */

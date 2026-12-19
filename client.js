@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.5.1 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.5.2 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -240,6 +240,7 @@ window.__ModuleLoader__.load({
       var curComposerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
       var curHeroStyle = cfg.heroStyle || 'cryo'
       var curHeroMark = cfg.heroMark || 'cryo'
+      var curChatReadability = cfg.chatReadability || 'cards'
 
       function exportJson() {
         try {
@@ -282,7 +283,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.5.1') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.5.2') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
@@ -349,6 +350,26 @@ window.__ModuleLoader__.load({
           { style: S.card },
           h('div', { style: S.title }, '输入框、欢迎标题与底部铭文定制'),
           h('div', { style: S.sub }, '自由定制输入框至冬冰冠装饰、欢迎标题排版/徽标/文案，以及底部铭文内容（留空即使用当前默认内容）。'),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '聊天阅读护眼：'),
+            [
+              { id: 'cards', label: '❄ 冰晶卡片（有字成卡、无字透图 · 推荐）' },
+              { id: 'column', label: '📖 霜纱卷轴（居中整列阅读、两侧赏图）' },
+              { id: 'clear', label: '✨ 澄净无框（强化文字背光）' },
+            ].map(function (cr) {
+              return h(
+                'button',
+                {
+                  key: cr.id,
+                  style: curChatReadability === cr.id ? S.btnActive : S.btn,
+                  onClick: function () { update({ chatReadability: cr.id }) },
+                },
+                cr.label,
+              )
+            }),
+          ),
           h(
             'div',
             { style: S.row },

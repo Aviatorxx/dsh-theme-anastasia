@@ -28,7 +28,7 @@ A dynamic live-wallpaper & frosted-glass theme plugin for [DeepSeek Harness (DSH
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.5.1`.)*
+*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.5.2`.)*
 
 ### 2. In DSH Web / Desktop UI
 
@@ -37,7 +37,7 @@ Open **Plugins → Add plugin** (or **Plugin Market → Themes**), search **`dsh
 ### 3. From GitHub Release tarball (no build step)
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.5.1/dsh-theme-anastasia-1.5.1.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.5.2/dsh-theme-anastasia-1.5.2.tgz
 ```
 
 ## Features
@@ -46,7 +46,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 - **Custom Looping Video & Animated Wallpaper Upload**: Upload local `.mp4`, `.webm`, `.mov`, `.gif`, `.webp`, `.png`, or `.jpg` files (up to 80 MB) served via HTTP Range `206` streaming routes on the host.
 - **Dual-Canvas 60fps Snow & Vector Cryo Crystals**: Far/mid snow layers on the backdrop canvas and 6-petal vector cryo snowflakes + cursor frost sparks + click ripples on a `pointer-events: none` foreground canvas (`z-index: 40`, above chat surfaces, below modal dialogs). Automatically pauses when the browser tab is hidden and respects `prefers-reduced-motion`.
 - **Living Camera, Royal Cryo Composer, Snezhnaya Hero Chrome & Custom Inscription**: Subtle Ken Burns drift, damped 3D mouse parallax, selectable **Composer Ornaments** (*Royal Cryo Crown + 4-corner filigree + crystal gem send button* / *Crystal Prism* / *Minimal*), selectable **Snezhnaya Hero Styles** (*Snezhnaya Palace* octagonal beveled plaque with twin ice-spear wings & serif frost glaze / *Polar Starline* frameless aurora mist with twin astral underline / *Native*, plus a faceted **Genshin Cryo-inspired elemental emblem** with orbiting Vision ring or *Original Fish*, and optional **custom hero title**), custom Cryo SVG favicon, aurora & thinking-row cryo shimmer during AI streaming, 1px silk border on focused/typing composer, typing sparks, and a **customizable & dismissible** hero inscription quote (defaults to the active scene's Cryo verse, editable live in both the quick drawer and Settings).
-- **Unified Full-Bleed Cryo Glass & 3 Glass Materials**: Zero opaque sidebar cutout or multi-layer haze — switch between **Liquid Crystal**, **Frosted Mist**, and **Pure Clear** glass finishes, tune surface opacity down to `0%` and wallpaper brightness (`65%–125%`), and keep `position: fixed` Settings modals 100% intact via `::before` glass mounting.
+- **Active-Chat 3-Tier Readability System (Zero Hero Interference)**: Keeps the empty Hero screen 100% full-bleed while automatically enhancing active chat readability with 3 switchable modes — **❄ Crystal Cards** (default: crisp liquid-crystal reply cards with cryo accent rail, pill-styled thinking/Usage/bottom stats, feathered top header), **📖 Frost Column** (centered translucent scroll sheet for deep code reading), and **✨ Pure Clear** (frameless halo glow).
 - **Native Sidebar Trigger, Privacy Blur & Shareable Config**:
   - Native sidebar-footer **`❄ 冰神主题`** button popping up a sleek bottom-left control popover, alongside the floating cryo orb (**`Alt + A`**)
   - One-click **Privacy Blur Mode (`Alt + P`)** softly blurs sidebar workspace & session names for screenshots / screen sharing (unblurs on hover)

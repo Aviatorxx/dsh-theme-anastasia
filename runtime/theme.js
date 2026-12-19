@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.5.1',
+    version: BOOT.version || '1.5.2',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -340,6 +340,7 @@
       root.removeAttribute('data-ana-composer')
       root.removeAttribute('data-ana-hero')
       root.removeAttribute('data-ana-hero-mark')
+      root.removeAttribute('data-ana-chat')
       root.removeAttribute('data-ana-custom-hero')
       root.removeAttribute('data-ana-privacy')
       if (backdropEl) backdropEl.style.display = 'none'
@@ -358,6 +359,7 @@
     var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
     var heroStyle = cfg.heroStyle || 'cryo'
     var heroMark = cfg.heroMark || 'cryo'
+    var chatReadability = cfg.chatReadability || 'cards'
     var customHeroTitle = typeof cfg.customHeroTitle === 'string' ? cfg.customHeroTitle.trim() : ''
 
     root.setAttribute('data-ana', 'on')
@@ -368,6 +370,7 @@
     root.setAttribute('data-ana-composer', composerStyle)
     root.setAttribute('data-ana-hero', heroStyle)
     root.setAttribute('data-ana-hero-mark', heroMark)
+    root.setAttribute('data-ana-chat', chatReadability)
     if (customHeroTitle) root.setAttribute('data-ana-custom-hero', '1')
     else root.removeAttribute('data-ana-custom-hero')
     root.setAttribute('data-ana-privacy', cfg.privacyBlur ? '1' : '0')
@@ -1021,6 +1024,7 @@
     var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
     var heroStyle = cfg.heroStyle || 'cryo'
     var heroMark = cfg.heroMark || 'cryo'
+    var chatReadability = cfg.chatReadability || 'cards'
     var defaultQuote = scene.quote || '霜冕昭苏 · 裁雪辟夜，澄晓终明'
 
     var sceneHtml = state.scenes
@@ -1075,6 +1079,17 @@
       })
       .join('')
 
+    var chatBtns = [
+      { id: 'cards', label: '❄ 冰晶卡片' },
+      { id: 'column', label: '📖 霜纱卷轴' },
+      { id: 'clear', label: '✨ 澄净无框' },
+    ]
+      .map(function (cr) {
+        var active = chatReadability === cr.id ? '1' : '0'
+        return '<button type="button" class="ana-dw-btn" data-chat="' + cr.id + '" data-active="' + active + '">' + cr.label + '</button>'
+      })
+      .join('')
+
     drawerEl.innerHTML =
       '<div class="ana-dw-head">' +
       '<div><div class="ana-dw-title">❄ 霜冕昭苏 · 安娜丝塔夏</div><div class="ana-dw-sub">Alt+A 面板 · Alt+V 赏图 · Alt+P 隐私</div></div>' +
@@ -1083,6 +1098,10 @@
       '<div class="ana-dw-grid">' + sceneHtml + '</div>' +
       '<div class="ana-dw-row">' + presetBtns + '</div>' +
       '<div class="ana-dw-row">' + glassBtns + '</div>' +
+      '<div class="ana-dw-section">' +
+      '<div class="ana-dw-label">聊天阅读护眼（仅对话页生效，首页保持全透）</div>' +
+      '<div class="ana-dw-row">' + chatBtns + '</div>' +
+      '</div>' +
       '<div class="ana-dw-section">' +
       '<div class="ana-dw-label">输入框元素</div>' +
       '<div class="ana-dw-row">' + composerBtns + '</div>' +
@@ -1156,6 +1175,11 @@
     drawerEl.querySelectorAll('[data-hero]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         patchConfig({ heroStyle: btn.getAttribute('data-hero') })
+      })
+    })
+    drawerEl.querySelectorAll('[data-chat]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        patchConfig({ chatReadability: btn.getAttribute('data-chat') })
       })
     })
     drawerEl.querySelectorAll('input[data-text]').forEach(function (inp) {
