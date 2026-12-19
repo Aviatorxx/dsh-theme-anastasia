@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.6.0',
+    version: BOOT.version || '1.6.1',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',

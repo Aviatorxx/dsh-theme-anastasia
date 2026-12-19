@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-anastasia",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Dynamic Genshin Impact Cryo Archon Tsaritsa (Anastasya / Anastasia) theme for DeepSeek Harness: 4 HD scenes with adaptive palettes, custom MP4/WebM/GIF video wallpapers, dual-canvas 60fps snow & cryo crystals, aurora shimmer, 3D mouse parallax, 1px silk composer halo, and light/dark frosted glass.",
   "type": "module",
   "main": "index.js",

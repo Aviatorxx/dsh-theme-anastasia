@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.6.0 — Host side plugin.
+ * dsh-theme-anastasia v1.6.1 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.6.0'
+export const VERSION = '1.6.1'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
