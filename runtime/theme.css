@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.4.1 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.4.2 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -827,110 +827,159 @@ html[data-ana="on"] ::-webkit-scrollbar-thumb:hover {
   background: var(--dsw-alias-scrollbar-hover-l1);
 }
 
-/* ── 11B. Plugins 页面专属冰霜磨砂卡片优化（仅作用于原生 Plugins 已安装页，绝不影响 Plugin Market 与对话首页） ── */
-html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageBar"] {
-  background: linear-gradient(
-    180deg,
-    rgba(244, 249, 255, 0.72) 0%,
-    rgba(244, 249, 255, 0.44) 100%
-  ) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.28);
-  backdrop-filter: blur(14px) saturate(1.28);
-  border-bottom: 1px solid rgba(25, 102, 196, 0.14);
+/* ── 11B. Plugins（Installed + Discover）轻盈悬浮冰晶玻璃卡（零大白块、零顶部灰条、绝不触碰 Plugin Market） ── */
+/* 页头保持完全透明，让安娜丝塔夏王冠与冰宫顶部自由透出，仅给文字加护眼微阴影、给按钮和 Tab 加清透玻璃胶囊 */
+html[data-ana="on"] section[class*="_page"] [class*="_pageBar"] {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
 }
 
-html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageBar"] {
-  background: linear-gradient(
-    180deg,
-    rgba(8, 17, 34, 0.68) 0%,
-    rgba(8, 17, 34, 0.42) 100%
-  ) !important;
-  border-bottom: 1px solid rgba(150, 218, 255, 0.16);
+html[data-ana="on"] section[class*="_page"] [class*="_pageTitle"],
+html[data-ana="on"] section[class*="_page"] [class*="_pageIntro"] {
+  text-shadow: 0 1px 10px rgba(255, 255, 255, 0.94), 0 0 18px rgba(242, 248, 255, 0.9);
 }
 
-html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageTitle"],
-html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageIntro"] {
-  text-shadow: 0 1px 6px rgba(255, 255, 255, 0.82);
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_pageTitle"],
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_pageIntro"] {
+  text-shadow: 0 2px 12px rgba(3, 10, 24, 0.85), 0 0 18px rgba(4, 14, 30, 0.72);
 }
 
-html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageTitle"],
-html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) [class*="_pageIntro"] {
-  text-shadow: 0 1px 8px rgba(3, 10, 24, 0.72);
+html[data-ana="on"] section[class*="_page"] [class*="_pageTabList"],
+html[data-ana="on"] section[class*="_page"] button[class*="_addButton"] {
+  background: rgba(255, 255, 255, 0.66) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 4px 16px -8px rgba(14, 42, 86, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
 }
 
-/* Refresh 按钮补一层清晰磨砂底，避免透明字被亮色背景吞掉 */
-html[data-ana="on"] section[class*="_page"]:has([class*="_installedPanel"]) button[class*="_addButton"] {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border-color: rgba(25, 102, 196, 0.22) !important;
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_pageTabList"],
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] button[class*="_addButton"] {
+  background: rgba(10, 22, 44, 0.56) !important;
+  border: 1px solid rgba(155, 220, 255, 0.24) !important;
+  box-shadow: 0 6px 20px -10px rgba(2, 8, 22, 0.52);
+}
+
+/* Installed 分组标题：去掉整块大盒子，改为小巧克制的悬浮磨砂标签，给原画留足呼吸感 */
+html[data-ana="on"] [class*="_installedPanel"] > section[class*="_group"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] [class*="_groupHead"] {
+  margin-bottom: 10px;
+}
+
+html[data-ana="on"] [class*="_installedPanel"] [class*="_groupTitle"] {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto !important;
+  width: fit-content !important;
+  margin-right: auto;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  color: #0b1e38 !important;
+  font-weight: 600;
+  font-size: 12.5px;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
-html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"]:has([class*="_installedPanel"]) button[class*="_addButton"] {
-  background: rgba(140, 212, 255, 0.12) !important;
-  border-color: rgba(162, 224, 255, 0.26) !important;
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] [class*="_groupTitle"] {
+  background: rgba(10, 22, 44, 0.58);
+  border-color: rgba(150, 218, 255, 0.22);
+  color: #e6f4ff !important;
 }
 
-/* Plugins 分组容器：每个分组套一层通透冰晶磨砂卡片，四周留白透出完整原画，内部文字 100% 锐利 */
-html[data-ana="on"] [class*="_installedPanel"] {
-  padding-bottom: 36px;
+html[data-ana="on"] [class*="_installedPanel"] button[class*="_groupMore"] {
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 999px !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
-html[data-ana="on"] [class*="_installedPanel"] > section[class*="_group"] {
-  background: rgba(248, 252, 255, 0.82) !important;
-  border: 1px solid rgba(25, 102, 196, 0.18) !important;
-  border-radius: 16px;
-  padding: 16px 20px 12px !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 12px 34px -18px rgba(10, 34, 72, 0.22);
-  -webkit-backdrop-filter: blur(18px) saturate(1.32);
-  backdrop-filter: blur(18px) saturate(1.32);
+html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] button[class*="_groupMore"] {
+  background: rgba(10, 22, 44, 0.56) !important;
+  border-color: rgba(150, 218, 255, 0.22) !important;
 }
 
-html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] > section[class*="_group"] {
-  background: rgba(10, 20, 40, 0.72) !important;
-  border: 1px solid rgba(150, 218, 255, 0.22) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(210, 240, 255, 0.14),
-    0 16px 40px -18px rgba(2, 8, 22, 0.62);
-  -webkit-backdrop-filter: blur(18px) saturate(1.34);
-  backdrop-filter: blur(18px) saturate(1.34);
+/* Discover 工具栏（源选择、搜索框、排序、刷新）与 Install 按钮统一为轻透玻璃胶囊 */
+html[data-ana="on"] section[class*="_page"] [class*="_tabPanel"] [class*="_toolbar"] button,
+html[data-ana="on"] section[class*="_page"] [class*="_tabPanel"] [class*="_search"] {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.82) !important;
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
 }
 
-html[data-ana="on"] [class*="_installedPanel"] [class*="_groupHead"] {
-  padding-bottom: 8px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--ana-hairline);
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_tabPanel"] [class*="_toolbar"] button,
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] [class*="_tabPanel"] [class*="_search"] {
+  background: rgba(10, 22, 44, 0.62) !important;
+  border: 1px solid rgba(155, 220, 255, 0.24) !important;
 }
 
-html[data-ana="on"] [class*="_installedPanel"] [class*="_groupTitle"] {
-  color: var(--dsw-alias-label-primary) !important;
-  font-weight: 600;
-}
-
-/* 修正 ul 内 li 的负边距溢出，让每一行在磨砂卡片内对齐工整、悬停有冰蓝反馈 */
-html[data-ana="on"] [class*="_installedPanel"] ul[class*="_cards"] {
+/* Installed 与 Discover 每一条插件卡片：独立轻盈通透冰晶胶囊 + 8px 呼吸间隙，既能看透原画又 100% 清晰 */
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 0 20px !important;
 }
 
-html[data-ana="on"] [class*="_installedPanel"] li[class*="_card"] {
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"] {
+  margin: 0 !important;
   width: 100% !important;
-  border-radius: 12px !important;
-  padding-left: 10px !important;
-  padding-right: 10px !important;
-  transition: background 150ms ease, border-color 150ms ease;
+  box-sizing: border-box !important;
+  padding: 11px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(250, 253, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    0 6px 20px -12px rgba(12, 42, 86, 0.18) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.36);
+  backdrop-filter: blur(14px) saturate(1.36);
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
 }
 
-html[data-ana="on"] [class*="_installedPanel"] li[class*="_card"]:hover {
-  background: rgba(20, 98, 192, 0.08) !important;
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"]:hover {
+  transform: translateY(-1px);
+  background: rgba(252, 254, 255, 0.8) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 44%, rgba(255, 255, 255, 0.9)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 26px -12px rgba(14, 68, 148, 0.24) !important;
 }
 
-html[data-ana="on"] body[data-ds-dark-theme] [class*="_installedPanel"] li[class*="_card"]:hover {
-  background: rgba(135, 212, 255, 0.11) !important;
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"] {
+  background: rgba(10, 22, 44, 0.56) !important;
+  border: 1px solid rgba(155, 220, 255, 0.22) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(215, 244, 255, 0.14),
+    0 8px 24px -14px rgba(2, 8, 22, 0.55) !important;
+}
+
+html[data-ana="on"] body[data-ds-dark-theme] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"]:hover {
+  background: rgba(14, 30, 58, 0.72) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 52%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(225, 248, 255, 0.2),
+    0 12px 30px -12px rgba(2, 8, 22, 0.65),
+    0 0 18px -8px color-mix(in srgb, var(--ana-accent) 34%, transparent) !important;
+}
+
+/* Discover 卡片内 Install 按钮补一层清晰边框，不再裸浮在半透明底上 */
+html[data-ana="on"] section[class*="_page"] ul[class*="_cards"] > li[class*="_card"] button {
+  border-radius: 9px;
 }
 
 /* ── 12. 空会话首页「霜冕微语」底部铭文（支持悬停点 × 或快捷面板一键关闭） ── */
