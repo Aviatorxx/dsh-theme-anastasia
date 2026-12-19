@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.5.0 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.5.1 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -282,7 +282,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.5.0') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.5.1') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
@@ -374,8 +374,8 @@ window.__ModuleLoader__.load({
             { style: S.row },
             h('span', { style: S.sub }, '欢迎标题与工作区栏：'),
             [
-              { id: 'cryo', label: '❄ 至冬霜冕（光晕铭牌+渐变冰釉+胶囊栏）' },
-              { id: 'glass', label: '澄净柔光' },
+              { id: 'cryo', label: '❄ 至冬圣殿（八角冰晶圣匾+双翼冰枪+斜切铭牌）' },
+              { id: 'glass', label: '✦ 极夜星穹（无框极光雾+星轨冰棱底线）' },
               { id: 'native', label: '原生极简' },
             ].map(function (hs) {
               return h(
@@ -394,7 +394,7 @@ window.__ModuleLoader__.load({
             { style: S.row },
             h('span', { style: S.sub }, '欢迎标题徽标：'),
             [
-              { id: 'cryo', label: '❄ 至冬六芒冰晶徽记' },
+              { id: 'cryo', label: '❄ 原神风立体冰元素徽记' },
               { id: 'fish', label: '🐳 保留原版小鲸鱼' },
             ].map(function (hm) {
               return h(

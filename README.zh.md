@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.5.0`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.5.1`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,7 +37,7 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.5.0/dsh-theme-anastasia-1.5.0.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.5.1/dsh-theme-anastasia-1.5.1.tgz
 ```
 
 ## 核心特性
@@ -48,7 +48,7 @@ dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/re
 - **细腻动态小巧思 & 皇室冰冠装饰**：
   - 缓慢呼吸运镜（Ken Burns）+ 阻尼 3D 鼠标微视差；
   - 输入框主角定制：**「至冬冰冠（三峰皇冠 + 四角霜晶银丝花角 + 冰蓝宝石发送钮）/ 简约冰棱 / 纯净原生」** 三档切换；
-  - 欢迎标题与工作区栏定制：**「至冬霜冕（光晕铭牌 + 冰釉渐变标题 + 工作区/模式冰晶胶囊）/ 澄净柔光 / 原生极简」**，支持切换 **至冬六芒冰晶徽记 / 原版小鲸鱼** 与 **自定义欢迎主标题**；
+  - 欢迎标题与工作区栏定制：**「❄ 至冬圣殿（八角冰晶圣匾 + 双翼冰枪棱饰 + 古典霜釉字色 + 斜切铭牌）/ ✦ 极夜星穹（无框极光雾 + 双轨星棱底线）/ 原生极简」**，支持切换 **❄ 原神风立体冰元素徽记（六芒折面冰花 + 公转神之眼星环）/ 🐳 原版小鲸鱼** 与 **自定义欢迎主标题**；
   - 输入框 1px 冰晶丝绸流光边（聚焦 7.5s 缓行、打字 2.4s 提速 + 光标冰晶星芒）；
   - AI 流式思考/生成时极光亮度、飘雪速度与思考过程行冰蓝流光同步呼应；
   - 空会话首页底部「霜冕微语」铭文签**支持自定义内容与随时关闭**（留空默认显示当前场景至冬铭文，在快捷面板与设置页均可实时编辑或一键恢复默认）。

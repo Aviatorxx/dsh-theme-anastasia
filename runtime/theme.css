@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.5.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.5.1 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -423,7 +423,7 @@ html[data-ana="on"] body[data-ds-dark-theme] [class*="_sidebarCol"] {
   text-shadow: 0 1px 7px rgba(3, 10, 24, 0.72);
 }
 
-/* ── 9A. 首页欢迎标题区、冰晶徽标、Preview 棱镜徽章与工作区/模式栏（支持 cryo / glass / native 三档） ── */
+/* ── 9A. 首页欢迎标题区、原神风冰元素徽记、Preview 铭印与工作区栏（至冬圣殿 cryo / 极夜星穹 glass / 原生 native） ── */
 /* 自定义主标题切换（绝不篡改 React 文本节点，零重渲染冲突） */
 html[data-ana="on"][data-ana-custom-hero="1"] span[class*="_titleGroup"] > span:first-child:not(#anastasia-custom-hero-text) {
   display: none !important;
@@ -437,18 +437,39 @@ html[data-ana="on"][data-ana-custom-hero="1"] #anastasia-custom-hero-text {
   display: inline;
 }
 
-/* 欢迎图标徽标切换：cryo 模式用精致至冬六芒冰晶徽记，fish 模式保留原版游动小鲸鱼 */
+/* 欢迎图标徽标切换：cryo 模式用立体切面原神风冰元素神之眼徽记，fish 模式保留原版小鲸鱼 */
 html[data-ana="on"][data-ana-hero-mark="cryo"] span[class*="_fishHitbox"] > :not(.ana-hero-sigil) {
   display: none !important;
 }
 
 .ana-hero-sigil {
   display: none;
-  width: 32px;
-  height: 32px;
-  color: var(--ana-accent, #1565d8);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ana-accent, #38bdf8) 46%, transparent));
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
+  width: 38px;
+  height: 38px;
+  overflow: visible;
+  filter:
+    drop-shadow(0 2px 6px rgba(10, 62, 146, 0.32))
+    drop-shadow(0 0 10px color-mix(in srgb, var(--ana-accent, #38bdf8) 52%, transparent));
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease;
+}
+
+.ana-hero-sigil .ana-sigil-ring {
+  transform-origin: 32px 32px;
+  animation: ana-sigil-orbit 28s linear infinite;
+}
+
+.ana-hero-sigil .ana-sigil-core {
+  transform-origin: 32px 32px;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ana-sigil-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+html[data-ana-paused="1"] .ana-hero-sigil .ana-sigil-ring {
+  animation-play-state: paused !important;
 }
 
 html[data-ana="on"][data-ana-hero-mark="cryo"] .ana-hero-sigil {
@@ -456,13 +477,19 @@ html[data-ana="on"][data-ana-hero-mark="cryo"] .ana-hero-sigil {
 }
 
 html[data-ana="on"][data-ana-hero-mark="cryo"] span[class*="_fishHitbox"]:hover .ana-hero-sigil {
-  transform: rotate(60deg) scale(1.08);
-  filter: drop-shadow(0 0 14px color-mix(in srgb, var(--ana-accent, #78d8ff) 72%, transparent));
+  filter:
+    drop-shadow(0 0 14px color-mix(in srgb, var(--ana-accent, #78d8ff) 86%, transparent))
+    drop-shadow(0 0 24px rgba(155, 232, 255, 0.65));
+}
+
+html[data-ana="on"][data-ana-hero-mark="cryo"] span[class*="_fishHitbox"]:hover .ana-hero-sigil .ana-sigil-core {
+  transform: rotate(60deg) scale(1.1);
 }
 
 html[data-ana="on"] body[data-ds-dark-theme] .ana-hero-sigil {
-  color: #bceeff;
-  filter: drop-shadow(0 0 11px rgba(114, 214, 255, 0.68));
+  filter:
+    drop-shadow(0 0 10px rgba(120, 220, 255, 0.78))
+    drop-shadow(0 0 22px rgba(72, 178, 255, 0.44));
 }
 
 html[data-ana="on"][data-ana-hero-mark="fish"] span[class*="_fishHitbox"] svg[class*="_fish"] {
@@ -470,155 +497,358 @@ html[data-ana="on"][data-ana-hero-mark="fish"] span[class*="_fishHitbox"] svg[cl
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ana-accent) 42%, transparent));
 }
 
-/* 风格 1：至冬霜冕（cryo · 默认）—— 轻盈宫廷冰雾悬浮铭牌 + 渐变霜釉字色 + 两侧星芒霜线 */
+/* ── 欢迎标题额外 SVG 宫廷饰件容器（随 cryo / glass 自动切换造型） ── */
+#anastasia-hero-ornament {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+html[data-ana-hero="native"] #anastasia-hero-ornament {
+  display: none !important;
+}
+
+/* ══ 风格 1：至冬圣殿（cryo · 默认）—— 八角菱切冰晶圣匾 + 双翼冰棱枪饰 + 宫廷霜釉排版 ══ */
 html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"] {
   position: relative;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto 6px;
-  padding: 7px 22px 8px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(250, 253, 255, 0.64), rgba(232, 244, 255, 0.48));
-  border: 1px solid rgba(36, 114, 206, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 10px 28px -14px rgba(10, 44, 96, 0.22),
-    0 0 26px -10px color-mix(in srgb, var(--ana-accent) 32%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
+  margin: 0 auto 10px;
+  padding: 11px 30px 12px;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  gap: 12px;
 }
 
-html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_headline"] {
-  background: linear-gradient(135deg, rgba(10, 24, 48, 0.48), rgba(14, 34, 68, 0.32));
-  border-color: rgba(160, 224, 255, 0.28);
-  box-shadow:
-    inset 0 1px 0 rgba(220, 246, 255, 0.2),
-    0 14px 34px -14px rgba(2, 8, 22, 0.56),
-    0 0 32px -10px color-mix(in srgb, var(--ana-accent) 42%, transparent);
+/* 八角菱切玻璃匾底（独立 ::before，斜切 14px 棱角告别圆角药丸） */
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% 50%
+  );
+  background: linear-gradient(
+    135deg,
+    rgba(248, 253, 255, 0.78) 0%,
+    rgba(222, 240, 255, 0.62) 50%,
+    rgba(242, 249, 255, 0.74) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(1.38);
+  backdrop-filter: blur(14px) saturate(1.38);
 }
 
-html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::before,
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_headline"]::before {
+  background: linear-gradient(
+    135deg,
+    rgba(8, 22, 48, 0.68) 0%,
+    rgba(16, 40, 82, 0.52) 50%,
+    rgba(8, 20, 44, 0.66) 100%
+  );
+}
+
+/* 外层棱镜辉光折射影 */
 html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::after {
   content: "";
   position: absolute;
-  top: 50%;
-  width: 34px;
-  height: 1px;
+  inset: -4px -22px;
+  z-index: -2;
   pointer-events: none;
-  opacity: 0.75;
+  background: radial-gradient(
+    ellipse 64% 72% at 50% 50%,
+    color-mix(in srgb, var(--ana-accent, #38bdf8) 28%, transparent) 0%,
+    transparent 74%
+  );
+  filter: blur(8px);
 }
 
-html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::before {
-  right: calc(100% + 10px);
-  background: linear-gradient(270deg, color-mix(in srgb, var(--ana-accent) 76%, transparent), transparent);
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 86%, #082e68);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.85));
 }
 
-html[data-ana="on"][data-ana-hero="cryo"] div[class*="_headline"]::after {
-  left: calc(100% + 10px);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ana-accent) 76%, transparent), transparent);
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-frame {
+  color: color-mix(in srgb, var(--ana-accent, #78d8ff) 78%, #ffffff);
+  filter: drop-shadow(0 0 10px rgba(102, 208, 255, 0.56));
 }
 
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-wing {
+  position: absolute;
+  top: 50%;
+  width: 68px;
+  height: 28px;
+  transform: translateY(-50%);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 90%, #09306a);
+  filter: drop-shadow(0 1px 5px rgba(255, 255, 255, 0.94));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-wing {
+  color: #bceeff;
+  filter: drop-shadow(0 0 10px rgba(114, 214, 255, 0.72));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-wing-l {
+  right: calc(100% - 6px);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-wing-r {
+  left: calc(100% - 6px);
+  transform: translateY(-50%) scaleX(-1);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-top {
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 72px;
+  height: 16px;
+  transform: translateX(-50%);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 90%, #09306a);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.95));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-top {
+  color: #d6f4ff;
+  filter: drop-shadow(0 0 10px rgba(120, 218, 255, 0.78));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] #anastasia-hero-ornament .ana-ho-bottom {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 56px;
+  height: 12px;
+  transform: translateX(-50%);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 85%, #09306a);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.92));
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-bottom {
+  color: #a8e6ff;
+  filter: drop-shadow(0 0 8px rgba(120, 218, 255, 0.68));
+}
+
+/* 至冬圣殿古典霜釉标题文字 */
 html[data-ana="on"][data-ana-hero="cryo"] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
-  font-weight: 600;
-  letter-spacing: 0.025em;
-  background: linear-gradient(180deg, #072047 0%, #1454ad 58%, #0c3269 100%);
+  font-family: "Georgia", "Palatino Linotype", "Songti SC", "STSong", "PingFang SC", serif;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  background: linear-gradient(180deg, #061c42 0%, #1252ad 52%, #0a2d66 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   text-shadow: none;
-  filter: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.85));
+  filter: drop-shadow(0 1px 6px rgba(255, 255, 255, 0.9));
 }
 
 html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
-  background: linear-gradient(180deg, #ffffff 0%, #c8ecff 56%, #8ed8ff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #d4f2ff 48%, #7ed4ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(84, 192, 255, 0.42));
+  filter: drop-shadow(0 2px 14px rgba(84, 198, 255, 0.56));
 }
 
-/* 风格 2：澄净柔光（glass）—— 克制半透柔光托底，保留原生字体质感 */
+/* ══ 风格 2：极夜星穹（glass）—— 无框极光霜穹 + 至冬双轨星棱底线（零边框不遮人物） ══ */
 html[data-ana="on"][data-ana-hero="glass"] div[class*="_headline"] {
+  position: relative;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto 2px;
-  padding: 6px 20px 7px;
-  border-radius: 999px;
-  background: rgba(248, 252, 255, 0.54);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  -webkit-backdrop-filter: blur(10px) saturate(1.22);
-  backdrop-filter: blur(10px) saturate(1.22);
+  margin: 0 auto 14px;
+  padding: 6px 26px 14px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  overflow: visible;
+  gap: 11px;
 }
 
-html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_headline"] {
-  background: rgba(8, 18, 38, 0.42);
-  border-color: rgba(155, 220, 255, 0.2);
+/* 轻盈无边极光雾背光（仅烘托文字对比度，绝不画死板外框） */
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_headline"]::before {
+  content: "";
+  position: absolute;
+  inset: -6px -18px -2px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 68% at 50% 48%,
+    rgba(246, 252, 255, 0.72) 0%,
+    rgba(220, 240, 255, 0.34) 56%,
+    transparent 82%
+  );
+  filter: blur(6px);
 }
 
-/* Preview 徽章：霜晶棱镜小标签 */
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_headline"]::before {
+  background: radial-gradient(
+    ellipse 68% 68% at 50% 48%,
+    rgba(6, 18, 40, 0.68) 0%,
+    rgba(12, 34, 72, 0.34) 58%,
+    transparent 84%
+  );
+}
+
+html[data-ana="on"][data-ana-hero="glass"] #anastasia-hero-ornament .ana-ho-starline {
+  position: absolute;
+  left: -18px;
+  right: -18px;
+  bottom: -2px;
+  height: 16px;
+  width: calc(100% + 36px);
+  color: color-mix(in srgb, var(--ana-accent, #0d63cc) 88%, #0a3472);
+  filter: drop-shadow(0 1px 5px rgba(255, 255, 255, 0.94));
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] #anastasia-hero-ornament .ana-ho-starline {
+  color: #b4ebff;
+  filter: drop-shadow(0 0 10px rgba(102, 210, 255, 0.78));
+}
+
+html[data-ana="on"][data-ana-hero="glass"] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #08234c;
+  text-shadow:
+    0 1px 12px rgba(255, 255, 255, 0.98),
+    0 0 22px rgba(224, 244, 255, 0.95);
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] span[class*="_titleGroup"] > span:not([class*="_previewBadge"]) {
+  color: #f4fbff;
+  text-shadow:
+    0 2px 14px rgba(4, 14, 34, 0.92),
+    0 0 22px rgba(104, 212, 255, 0.62);
+}
+
+/* Preview 徽章：至冬菱角铭印（cryo 下切角锐利冰牌，glass 下轻盈星芒细框） */
 html[data-ana="on"] span[class*="_previewBadge"] {
-  background: linear-gradient(135deg, rgba(224, 242, 255, 0.86), rgba(246, 251, 255, 0.82)) !important;
-  border: 1px solid rgba(28, 110, 206, 0.28) !important;
-  color: #1050a6 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 8px -4px rgba(14, 62, 136, 0.22);
+  background: linear-gradient(135deg, rgba(220, 240, 255, 0.92), rgba(246, 252, 255, 0.86)) !important;
+  border: 1px solid rgba(24, 106, 206, 0.36) !important;
+  color: #0d4b9e !important;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 10px -4px rgba(14, 62, 136, 0.28);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
-html[data-ana="on"] body[data-ds-dark-theme] span[class*="_previewBadge"] {
-  background: linear-gradient(135deg, rgba(120, 214, 255, 0.22), rgba(152, 186, 255, 0.16)) !important;
-  border: 1px solid rgba(164, 228, 255, 0.36) !important;
-  color: #e4f6ff !important;
-  box-shadow: inset 0 1px 0 rgba(235, 249, 255, 0.24), 0 0 12px -4px rgba(100, 202, 255, 0.38);
+html[data-ana="on"][data-ana-hero="cryo"] span[class*="_previewBadge"] {
+  border-radius: 5px !important;
+  clip-path: polygon(5px 0%, calc(100% - 5px) 0%, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0% 50%);
+  padding: 1px 10px 1px !important;
+  border: none !important;
+  background: linear-gradient(135deg, rgba(20, 96, 196, 0.16), rgba(86, 186, 255, 0.24)) !important;
+  box-shadow: inset 0 0 0 1px rgba(24, 108, 206, 0.42);
 }
 
-/* 工作区与模式栏（cryo & glass 模式升级为通透液态冰晶胶囊，告别裸字与复杂壁纸打架） */
+html[data-ana="on"] body[data-ds-dark-theme] span[class*="_previewBadge"] {
+  background: linear-gradient(135deg, rgba(120, 214, 255, 0.24), rgba(152, 186, 255, 0.18)) !important;
+  border: 1px solid rgba(164, 228, 255, 0.42) !important;
+  color: #e8f7ff !important;
+  box-shadow: inset 0 1px 0 rgba(235, 249, 255, 0.28), 0 0 14px -4px rgba(100, 202, 255, 0.48);
+}
+
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] span[class*="_previewBadge"] {
+  border: none !important;
+  background: linear-gradient(135deg, rgba(114, 214, 255, 0.28), rgba(160, 194, 255, 0.2)) !important;
+  box-shadow: inset 0 0 0 1px rgba(176, 232, 255, 0.48);
+}
+
+/* 工作区与模式栏：cryo 为至冬斜切冰棱铭牌，glass 为极夜星轨悬浮底线 */
 html[data-ana="on"]:not([data-ana-hero="native"]) div[class*="_heroWorkspaceRow"] {
   gap: 8px !important;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
-html[data-ana="on"]:not([data-ana-hero="native"]) div[class*="_heroWorkspaceRow"] button {
-  border-radius: 999px !important;
-  padding: 2px 11px !important;
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_heroWorkspaceRow"] button {
+  position: relative;
+  border-radius: 6px !important;
+  padding: 2px 12px !important;
   min-height: 28px;
-  background: rgba(248, 252, 255, 0.66) !important;
-  border: 1px solid rgba(28, 106, 198, 0.22) !important;
+  background: linear-gradient(135deg, rgba(248, 253, 255, 0.72), rgba(226, 242, 255, 0.56)) !important;
+  border: 1px solid rgba(28, 108, 204, 0.28) !important;
+  border-left: 2.5px solid var(--ana-accent, #0d63cc) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.86),
-    0 4px 14px -8px rgba(12, 46, 98, 0.22) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
-  color: #0b2140 !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 5px 16px -8px rgba(12, 46, 98, 0.24) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.32);
+  backdrop-filter: blur(12px) saturate(1.32);
+  color: #092040 !important;
   transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease !important;
 }
 
-html[data-ana="on"]:not([data-ana-hero="native"]) div[class*="_heroWorkspaceRow"] button:hover {
-  background: rgba(252, 254, 255, 0.86) !important;
-  border-color: color-mix(in srgb, var(--ana-accent) 48%, transparent) !important;
+html[data-ana="on"][data-ana-hero="cryo"] div[class*="_heroWorkspaceRow"] button:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(252, 254, 255, 0.88), rgba(232, 246, 255, 0.76)) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 56%, transparent) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 6px 18px -8px color-mix(in srgb, var(--ana-accent) 34%, transparent) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 7px 18px -8px color-mix(in srgb, var(--ana-accent) 40%, transparent) !important;
 }
 
-html[data-ana="on"]:not([data-ana-hero="native"]) body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button {
-  background: rgba(10, 24, 48, 0.56) !important;
-  border: 1px solid rgba(155, 222, 255, 0.28) !important;
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button {
+  background: linear-gradient(135deg, rgba(10, 24, 52, 0.62), rgba(16, 36, 72, 0.46)) !important;
+  border: 1px solid rgba(155, 222, 255, 0.3) !important;
+  border-left: 2.5px solid var(--ana-accent, #78d8ff) !important;
   box-shadow:
-    inset 0 1px 0 rgba(218, 245, 255, 0.18),
-    0 6px 18px -8px rgba(2, 8, 22, 0.55) !important;
+    inset 0 1px 0 rgba(218, 245, 255, 0.2),
+    0 6px 18px -8px rgba(2, 8, 22, 0.58) !important;
   color: #eef7ff !important;
 }
 
-html[data-ana="on"]:not([data-ana-hero="native"]) body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button:hover {
-  background: rgba(16, 36, 70, 0.72) !important;
-  border-color: color-mix(in srgb, var(--ana-accent) 60%, transparent) !important;
+html[data-ana="on"][data-ana-hero="cryo"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button:hover {
+  background: linear-gradient(135deg, rgba(16, 38, 76, 0.78), rgba(22, 48, 92, 0.62)) !important;
+  border-color: color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
   box-shadow:
-    inset 0 1px 0 rgba(232, 249, 255, 0.26),
-    0 0 18px -6px color-mix(in srgb, var(--ana-accent) 44%, transparent) !important;
+    inset 0 1px 0 rgba(232, 249, 255, 0.28),
+    0 0 18px -6px color-mix(in srgb, var(--ana-accent) 48%, transparent) !important;
 }
 
-html[data-ana="on"][data-ana-hero="cryo"] div[class*="_heroWorkspaceRow"] button svg:first-child {
+/* 极夜星穹模式的工作区栏：更通透无厚框，带一条清冽冰蓝光棱底边 */
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_heroWorkspaceRow"] button {
+  border-radius: 6px !important;
+  padding: 2px 11px !important;
+  min-height: 28px;
+  background: rgba(248, 253, 255, 0.46) !important;
+  border: none !important;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ana-accent) 62%, transparent) !important;
+  box-shadow: 0 4px 12px -8px rgba(12, 48, 98, 0.18) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.22);
+  backdrop-filter: blur(8px) saturate(1.22);
+  color: #082042 !important;
+  transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease !important;
+}
+
+html[data-ana="on"][data-ana-hero="glass"] div[class*="_heroWorkspaceRow"] button:hover {
+  background: rgba(252, 254, 255, 0.76) !important;
+  border-bottom-color: var(--ana-accent) !important;
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button {
+  background: rgba(8, 20, 42, 0.4) !important;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ana-accent) 68%, transparent) !important;
+  color: #edf7ff !important;
+}
+
+html[data-ana="on"][data-ana-hero="glass"] body[data-ds-dark-theme] div[class*="_heroWorkspaceRow"] button:hover {
+  background: rgba(14, 34, 68, 0.64) !important;
+  border-bottom-color: #bceeff !important;
+}
+
+html[data-ana="on"]:not([data-ana-hero="native"]) div[class*="_heroWorkspaceRow"] button svg:first-child {
   color: var(--ana-accent) !important;
 }
 

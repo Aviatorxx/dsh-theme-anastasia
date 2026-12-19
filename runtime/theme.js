@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.5.0',
+    version: BOOT.version || '1.5.1',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -108,23 +108,142 @@
     '<polygon points="7.5,7.5 10.5,6.2 9.2,9.2 6.2,10.5" fill="currentColor" fill-opacity="0.62"/>' +
     '</svg>'
 
-  var HERO_SIGIL_SVG =
-    '<svg class="ana-hero-sigil" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<circle cx="32" cy="32" r="24" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.32" stroke-dasharray="3 4"/>' +
-    '<g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
-    '<line x1="32" y1="6" x2="32" y2="58"/>' +
-    '<line x1="9.5" y1="19" x2="54.5" y2="45"/>' +
-    '<line x1="54.5" y1="19" x2="9.5" y2="45"/>' +
-    '<polyline points="26,13 32,19 38,13"/>' +
-    '<polyline points="26,51 32,45 38,51"/>' +
-    '<polyline points="13,27 20,25 18,18"/>' +
-    '<polyline points="51,37 44,39 46,46"/>' +
-    '<polyline points="51,27 44,25 46,18"/>' +
-    '<polyline points="13,37 20,39 18,46"/>' +
-    '</g>' +
-    '<polygon points="32,21 41,32 32,43 23,32" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.8"/>' +
-    '<circle cx="32" cy="32" r="3" fill="#ffffff" stroke="currentColor" stroke-width="1.2"/>' +
+  var HERO_SIGIL_SVG = (function () {
+    var petals = ''
+    var spurs = ''
+    var ringNodes = ''
+    for (var i = 0; i < 6; i++) {
+      var deg = i * 60
+      var sDeg = deg + 30
+      // Faceted Genshin Cryo-inspired broad diamond spear petal with light/shadow halves
+      petals +=
+        '<g transform="rotate(' + deg + ' 32 32)">' +
+        '<path d="M32 6.5 L37.2 15.8 L34.4 20.6 L32 24.4 L32 6.5 Z" fill="url(#ana-cryo-hi)"/>' +
+        '<path d="M32 6.5 L26.8 15.8 L29.6 20.6 L32 24.4 L32 6.5 Z" fill="url(#ana-cryo-lo)"/>' +
+        '<path d="M32 6.5 L37.2 15.8 L34.4 20.6 L32 24.4 L29.6 20.6 L26.8 15.8 Z" fill="none" stroke="url(#ana-cryo-edge)" stroke-width="0.95" stroke-linejoin="round"/>' +
+        '<line x1="32" y1="8.5" x2="32" y2="21.5" stroke="#ffffff" stroke-opacity="0.72" stroke-width="0.75"/>' +
+        '</g>'
+      // Secondary sharp cryo spurs between main petals
+      spurs +=
+        '<g transform="rotate(' + sDeg + ' 32 32)">' +
+        '<path d="M32 13.5 L34.5 19.6 L32 24.2 L29.5 19.6 Z" fill="url(#ana-cryo-mid)" stroke="url(#ana-cryo-edge)" stroke-width="0.7" stroke-linejoin="round"/>' +
+        '</g>'
+      // Outer Snezhnaya Vision micro-crystal nodes
+      ringNodes +=
+        '<g transform="rotate(' + deg + ' 32 32)">' +
+        '<polygon points="32,1.6 33.7,4.2 32,6.2 30.3,4.2" fill="url(#ana-cryo-hi)"/>' +
+        '</g>'
+    }
+    return (
+      '<svg class="ana-hero-sigil" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs>' +
+      '<linearGradient id="ana-cryo-hi" x1="16" y1="6" x2="48" y2="58" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#f2fbff"/>' +
+      '<stop offset="48%" stop-color="#7ce0ff"/>' +
+      '<stop offset="100%" stop-color="#2288f0"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="ana-cryo-lo" x1="18" y1="10" x2="46" y2="54" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#9ee8ff"/>' +
+      '<stop offset="52%" stop-color="#2e96f5"/>' +
+      '<stop offset="100%" stop-color="#0b46a6"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="ana-cryo-mid" x1="32" y1="12" x2="32" y2="28" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#dff7ff"/>' +
+      '<stop offset="100%" stop-color="#1b74dc"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="ana-cryo-edge" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>' +
+      '<stop offset="50%" stop-color="#7cdbff" stop-opacity="0.9"/>' +
+      '<stop offset="100%" stop-color="#0c4cb0" stop-opacity="0.95"/>' +
+      '</linearGradient>' +
+      '</defs>' +
+      '<g class="ana-sigil-ring">' +
+      '<circle cx="32" cy="32" r="28" stroke="url(#ana-cryo-edge)" stroke-width="0.95" stroke-opacity="0.58" stroke-dasharray="10 4 2 4"/>' +
+      '<circle cx="32" cy="32" r="24.5" stroke="url(#ana-cryo-edge)" stroke-width="0.6" stroke-opacity="0.35"/>' +
+      ringNodes +
+      '</g>' +
+      '<g class="ana-sigil-core">' +
+      spurs +
+      petals +
+      '<polygon points="32,24.8 38.2,28.4 38.2,35.6 32,39.2 25.8,35.6 25.8,28.4" fill="#0b3678" fill-opacity="0.28" stroke="url(#ana-cryo-edge)" stroke-width="1.2"/>' +
+      '<polygon points="32,27.2 35.8,32 32,36.8 28.2,32" fill="#ffffff" fill-opacity="0.94"/>' +
+      '<circle cx="32" cy="32" r="1.7" fill="#38bdf8"/>' +
+      '</g>' +
+      '</svg>'
+    )
+  })()
+
+  function makeHeroWingSvg(side) {
+    var gid = 'ana-hw-fade-' + side
+    return (
+      '<svg viewBox="0 0 68 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="14" x2="68" y2="14" gradientUnits="userSpaceOnUse">' +
+      '<stop offset="0%" stop-color="currentColor" stop-opacity="0"/>' +
+      '<stop offset="48%" stop-color="currentColor" stop-opacity="0.72"/>' +
+      '<stop offset="100%" stop-color="currentColor" stop-opacity="1"/>' +
+      '</linearGradient></defs>' +
+      '<path d="M2 14 L54 14" stroke="url(#' + gid + ')" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M26 14 L42 6.5 L58 12" stroke="currentColor" stroke-width="1" stroke-opacity="0.68" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M26 14 L42 21.5 L58 16" stroke="currentColor" stroke-width="1" stroke-opacity="0.68" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<polygon points="64,14 54,9.5 48,14 54,18.5" fill="currentColor" fill-opacity="0.34" stroke="currentColor" stroke-width="1.2"/>' +
+      '<polygon points="61,14 54,11.6 51.5,14 54,16.4" fill="#ffffff" fill-opacity="0.72"/>' +
+      '<polygon points="32,14 35.5,11.2 39,14 35.5,16.8" fill="currentColor" fill-opacity="0.82"/>' +
+      '<circle cx="17" cy="14" r="1.4" fill="currentColor" fill-opacity="0.65"/>' +
+      '</svg>'
+    )
+  }
+
+  var HERO_TOP_CROWN_SVG =
+    '<svg viewBox="0 0 72 16" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M8 14 C20 14, 26 11, 31 8.5 M64 14 C52 14, 46 11, 41 8.5" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.82"/>' +
+    '<polygon points="36,1.5 40.5,8.5 36,14.5 31.5,8.5" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.2"/>' +
+    '<polygon points="36,4.2 38.4,8.5 36,12.2 33.6,8.5" fill="#ffffff" fill-opacity="0.76"/>' +
+    '<polygon points="24,10 26.8,12.8 24,14.8 21.2,12.8" fill="currentColor" fill-opacity="0.74"/>' +
+    '<polygon points="48,10 50.8,12.8 48,14.8 45.2,12.8" fill="currentColor" fill-opacity="0.74"/>' +
     '</svg>'
+
+  var HERO_BOTTOM_DROP_SVG =
+    '<svg viewBox="0 0 56 12" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M4 3 L23 3 M33 3 L52 3" stroke="currentColor" stroke-width="1" stroke-opacity="0.65" stroke-linecap="round"/>' +
+    '<polygon points="28,1 32.5,5.5 28,10.5 23.5,5.5" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="1.1"/>' +
+    '<circle cx="28" cy="5.5" r="1.4" fill="#ffffff" fill-opacity="0.85"/>' +
+    '</svg>'
+
+  var HERO_STARLINE_SVG =
+    '<svg class="ana-ho-starline" viewBox="0 0 420 16" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<defs><linearGradient id="ana-sl-g" x1="0" y1="8" x2="420" y2="8" gradientUnits="userSpaceOnUse">' +
+    '<stop offset="0%" stop-color="currentColor" stop-opacity="0"/>' +
+    '<stop offset="18%" stop-color="currentColor" stop-opacity="0.75"/>' +
+    '<stop offset="50%" stop-color="currentColor" stop-opacity="1"/>' +
+    '<stop offset="82%" stop-color="currentColor" stop-opacity="0.75"/>' +
+    '<stop offset="100%" stop-color="currentColor" stop-opacity="0"/>' +
+    '</linearGradient></defs>' +
+    '<line x1="6" y1="8" x2="414" y2="8" stroke="url(#ana-sl-g)" stroke-width="1.35" vector-effect="non-scaling-stroke"/>' +
+    '<line x1="56" y1="11.5" x2="364" y2="11.5" stroke="url(#ana-sl-g)" stroke-width="0.75" stroke-opacity="0.6" vector-effect="non-scaling-stroke"/>' +
+    '<polygon points="210,1.5 217,8 210,14.5 203,8" fill="currentColor" fill-opacity="0.36" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/>' +
+    '<polygon points="210,4.2 213.4,8 210,11.8 206.6,8" fill="#ffffff" fill-opacity="0.88"/>' +
+    '<polygon points="86,8 90,5.5 94,8 90,10.5" fill="currentColor" fill-opacity="0.78"/>' +
+    '<polygon points="334,8 330,5.5 326,8 330,10.5" fill="currentColor" fill-opacity="0.78"/>' +
+    '</svg>'
+
+  function buildBevelFrameSvg(w, h) {
+    var rw = Math.max(120, Math.round(w))
+    var rh = Math.max(36, Math.round(h))
+    var c = 14
+    var midY = (rh / 2).toFixed(1)
+    var outer =
+      c + ',1 ' + (rw - c) + ',1 ' + (rw - 1) + ',' + midY + ' ' +
+      (rw - c) + ',' + (rh - 1) + ' ' + c + ',' + (rh - 1) + ' 1,' + midY
+    var inner =
+      (c + 2) + ',4 ' + (rw - c - 2) + ',4 ' + (rw - 4.5) + ',' + midY + ' ' +
+      (rw - c - 2) + ',' + (rh - 4) + ' ' + (c + 2) + ',' + (rh - 4) + ' 4.5,' + midY
+    return (
+      '<svg class="ana-ho-frame" viewBox="0 0 ' + rw + ' ' + rh + '" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<polygon points="' + outer + '" stroke="currentColor" stroke-width="1.4" stroke-opacity="0.88"/>' +
+      '<polygon points="' + inner + '" stroke="currentColor" stroke-width="0.75" stroke-opacity="0.38"/>' +
+      '</svg>'
+    )
+  }
 
   function escapeAttr(str) {
     return String(str || '')
@@ -198,6 +317,8 @@
   var cornersEl = null
   var heroSigilEl = null
   var customHeroEl = null
+  var heroOrnEl = null
+  var heroOrnKey = ''
 
   function formatQuoteText(raw) {
     var txt = String(raw || '').trim()
@@ -788,6 +909,40 @@
       } else if (customHeroEl && customHeroEl.parentNode) {
         customHeroEl.parentNode.removeChild(customHeroEl)
       }
+
+      // Mount Snezhnaya Hero Ornament (cryo: octagonal palace plaque + ice spear wings; glass: astral starline)
+      var headlineEl = document.querySelector('div[class*="_headline"]')
+      var hStyle = state.config.heroStyle || 'cryo'
+      if (headlineEl && hStyle !== 'native') {
+        if (!heroOrnEl) {
+          heroOrnEl = document.createElement('div')
+          heroOrnEl.id = 'anastasia-hero-ornament'
+          heroOrnEl.setAttribute('aria-hidden', 'true')
+        }
+        if (heroOrnEl.parentElement !== headlineEl) {
+          headlineEl.appendChild(heroOrnEl)
+        }
+        var hr = headlineEl.getBoundingClientRect()
+        var nextKey = hStyle === 'cryo'
+          ? 'cryo:' + Math.round(hr.width) + 'x' + Math.round(hr.height)
+          : 'glass'
+        if (heroOrnKey !== nextKey) {
+          heroOrnKey = nextKey
+          if (hStyle === 'cryo') {
+            heroOrnEl.innerHTML =
+              buildBevelFrameSvg(hr.width, hr.height) +
+              '<span class="ana-ho-wing ana-ho-wing-l">' + makeHeroWingSvg('l') + '</span>' +
+              '<span class="ana-ho-wing ana-ho-wing-r">' + makeHeroWingSvg('r') + '</span>' +
+              '<span class="ana-ho-top">' + HERO_TOP_CROWN_SVG + '</span>' +
+              '<span class="ana-ho-bottom">' + HERO_BOTTOM_DROP_SVG + '</span>'
+          } else {
+            heroOrnEl.innerHTML = HERO_STARLINE_SVG
+          }
+        }
+      } else if (heroOrnEl && heroOrnEl.parentNode) {
+        heroOrnEl.parentNode.removeChild(heroOrnEl)
+        heroOrnKey = ''
+      }
     } catch (_) {}
 
     // Mount native Sidebar-Footer quick trigger right above footer/More (open-sea pattern)
@@ -910,8 +1065,8 @@
       .join('')
 
     var heroBtns = [
-      { id: 'cryo', label: '❄ 至冬霜冕' },
-      { id: 'glass', label: '澄净柔光' },
+      { id: 'cryo', label: '❄ 至冬圣殿' },
+      { id: 'glass', label: '✦ 极夜星穹' },
       { id: 'native', label: '原生' },
     ]
       .map(function (h) {
@@ -935,7 +1090,7 @@
       '<div class="ana-dw-section">' +
       '<div class="ana-dw-label">欢迎标题 & 徽标</div>' +
       '<div class="ana-dw-row">' + heroBtns +
-      '<button type="button" class="ana-dw-btn" data-action="hero-mark" data-active="' + (heroMark === 'cryo' ? '1' : '0') + '">' + (heroMark === 'cryo' ? '❄ 冰晶徽' : '🐳 小鲸鱼') + '</button>' +
+      '<button type="button" class="ana-dw-btn" data-action="hero-mark" data-active="' + (heroMark === 'cryo' ? '1' : '0') + '">' + (heroMark === 'cryo' ? '❄ 冰元素徽' : '🐳 小鲸鱼') + '</button>' +
       '</div>' +
       '<div class="ana-dw-input-row">' +
       '<input type="text" class="ana-dw-input" data-text="customHeroTitle" maxlength="48" placeholder="自定义欢迎标题（留空保持默认）" value="' + escapeAttr(cfg.customHeroTitle || '') + '"/>' +
