@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.7.0 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.7.2 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -283,7 +283,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.7.0') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.7.2') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
@@ -506,6 +506,17 @@ window.__ModuleLoader__.load({
                 h('img', {
                   src: sc.thumb,
                   alt: sc.name,
+                  decoding: 'async',
+                  onError: function (e) {
+                    var img = e.currentTarget
+                    var n = Number(img.dataset.retry || '0')
+                    if (n >= 2) return
+                    img.dataset.retry = String(n + 1)
+                    var sep = sc.thumb.indexOf('?') >= 0 ? '&' : '?'
+                    setTimeout(function () {
+                      img.src = sc.thumb + sep + 'retry=' + (n + 1) + '&t=' + Date.now()
+                    }, n === 0 ? 280 : 900)
+                  },
                   style: { width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', display: 'block' },
                 }),
                 h(

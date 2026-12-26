@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.7.0 — Host side plugin.
+ * dsh-theme-anastasia v1.7.2 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.7.0'
+export const VERSION = '1.7.2'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -39,8 +39,8 @@ export const SCENES = Object.freeze([
       auroraC: 'rgba(215, 244, 255, 0.22)',
       sparkRgb: '180, 236, 255',
     },
-    wallpaper: `${ASSET_PREFIX}wallpapers/palace.webp`,
-    thumb: `${ASSET_PREFIX}thumbs/palace.webp`,
+    wallpaper: `${ASSET_PREFIX}wallpapers/palace.webp?v=${VERSION}`,
+    thumb: `${ASSET_PREFIX}thumbs/palace.webp?v=${VERSION}`,
   },
   {
     id: 'frostblade',
@@ -58,8 +58,8 @@ export const SCENES = Object.freeze([
       auroraC: 'rgba(220, 246, 255, 0.24)',
       sparkRgb: '190, 240, 255',
     },
-    wallpaper: `${ASSET_PREFIX}wallpapers/frostblade.webp`,
-    thumb: `${ASSET_PREFIX}thumbs/frostblade.webp`,
+    wallpaper: `${ASSET_PREFIX}wallpapers/frostblade.webp?v=${VERSION}`,
+    thumb: `${ASSET_PREFIX}thumbs/frostblade.webp?v=${VERSION}`,
   },
   {
     id: 'nocturne',
@@ -77,8 +77,8 @@ export const SCENES = Object.freeze([
       auroraC: 'rgba(216, 236, 255, 0.22)',
       sparkRgb: '202, 228, 255',
     },
-    wallpaper: `${ASSET_PREFIX}wallpapers/nocturne.webp`,
-    thumb: `${ASSET_PREFIX}thumbs/nocturne.webp`,
+    wallpaper: `${ASSET_PREFIX}wallpapers/nocturne.webp?v=${VERSION}`,
+    thumb: `${ASSET_PREFIX}thumbs/nocturne.webp?v=${VERSION}`,
   },
   {
     id: 'official',
@@ -96,8 +96,8 @@ export const SCENES = Object.freeze([
       auroraC: 'rgba(235, 248, 255, 0.24)',
       sparkRgb: '185, 240, 255',
     },
-    wallpaper: `${ASSET_PREFIX}wallpapers/official.webp`,
-    thumb: `${ASSET_PREFIX}thumbs/official.webp`,
+    wallpaper: `${ASSET_PREFIX}wallpapers/official.webp?v=${VERSION}`,
+    thumb: `${ASSET_PREFIX}thumbs/official.webp?v=${VERSION}`,
   },
 ])
 
@@ -335,7 +335,7 @@ function parseRange(rangeHeader, totalSize) {
   return { start, end: Math.min(end, totalSize - 1) }
 }
 
-function serveFile(req, res, filePath) {
+function serveFile(req, res, filePath, opts) {
   let stat
   try {
     stat = fs.statSync(filePath)
@@ -348,6 +348,7 @@ function serveFile(req, res, filePath) {
 
   const size = stat.size
   const etag = `"${size.toString(16)}-${Math.round(stat.mtimeMs).toString(16)}"`
+  const cacheControl = opts && opts.immutable ? 'private, max-age=86400' : 'no-cache'
   const range = parseRange(req.headers.range, size)
   if (range === 'unsatisfiable') {
     res.writeHead(416, { 'Content-Range': `bytes */${size}`, 'Accept-Ranges': 'bytes' })
@@ -355,17 +356,16 @@ function serveFile(req, res, filePath) {
     return
   }
 
-  const headers = {
-    'Content-Type': contentTypeFor(filePath),
-    'Accept-Ranges': 'bytes',
-    ETag: etag,
-  }
-
   if (range !== null) {
-    headers['Cache-Control'] = 'no-store'
-    headers['Content-Length'] = range.end - range.start + 1
-    headers['Content-Range'] = `bytes ${range.start}-${range.end}/${size}`
-    res.writeHead(206, headers)
+    const rangeHeaders = {
+      'Content-Type': contentTypeFor(filePath),
+      'Accept-Ranges': 'bytes',
+      ETag: etag,
+      'Cache-Control': 'no-store',
+      'Content-Length': range.end - range.start + 1,
+      'Content-Range': `bytes ${range.start}-${range.end}/${size}`,
+    }
+    res.writeHead(206, rangeHeaders)
     if (req.method === 'HEAD') {
       res.end()
       return
@@ -376,13 +376,19 @@ function serveFile(req, res, filePath) {
     return
   }
 
-  headers['Cache-Control'] = 'no-cache'
   if (req.headers['if-none-match'] === etag) {
-    res.writeHead(304, headers)
+    res.writeHead(304, { ETag: etag, 'Cache-Control': cacheControl })
     res.end()
     return
   }
-  headers['Content-Length'] = size
+
+  const headers = {
+    'Content-Type': contentTypeFor(filePath),
+    'Accept-Ranges': 'bytes',
+    ETag: etag,
+    'Cache-Control': cacheControl,
+    'Content-Length': size,
+  }
   res.writeHead(200, headers)
   if (req.method === 'HEAD') {
     res.end()
@@ -570,7 +576,7 @@ export function apply(ctx) {
               res.end('forbidden')
               return
             }
-            serveFile(req, res, resolved)
+            serveFile(req, res, resolved, { immutable: true })
           },
         }),
       )

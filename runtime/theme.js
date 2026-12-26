@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.7.0',
+    version: BOOT.version || '1.7.2',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -509,18 +509,37 @@
     var nextSlot = state.activeImgSlot === 0 ? 1 : 0
     var curEl = imgSlots[state.activeImgSlot]
     var nextEl = imgSlots[nextSlot]
+    var retryCount = 0
 
-    nextEl.onload = function () {
-      nextEl.setAttribute('data-active', '1')
-      curEl.setAttribute('data-active', '0')
-      state.activeImgSlot = nextSlot
+    function loadBackdrop(targetSrc) {
+      nextEl.onload = function () {
+        if (state.currentMediaKey !== mediaKey) return
+        nextEl.setAttribute('data-active', '1')
+        curEl.setAttribute('data-active', '0')
+        state.activeImgSlot = nextSlot
+      }
+      nextEl.onerror = function () {
+        if (state.currentMediaKey !== mediaKey) return
+        if (retryCount < 2) {
+          retryCount += 1
+          var delay = retryCount === 1 ? 350 : 1000
+          var sep = src.indexOf('?') >= 0 ? '&' : '?'
+          setTimeout(function () {
+            if (state.currentMediaKey === mediaKey) loadBackdrop(src + sep + 'retry=' + retryCount + '&t=' + Date.now())
+          }, delay)
+        } else {
+          // Unlock so a later click or sync can retry cleanly
+          state.currentMediaKey = ''
+        }
+      }
+      nextEl.src = targetSrc
+      if (nextEl.complete && nextEl.naturalWidth > 0) {
+        nextEl.setAttribute('data-active', '1')
+        curEl.setAttribute('data-active', '0')
+        state.activeImgSlot = nextSlot
+      }
     }
-    nextEl.src = src
-    if (nextEl.complete && nextEl.naturalWidth > 0) {
-      nextEl.setAttribute('data-active', '1')
-      curEl.setAttribute('data-active', '0')
-      state.activeImgSlot = nextSlot
-    }
+    loadBackdrop(src)
   }
 
   // ── HiDPI 60fps Dual-Canvas Snow + Cryo Crystals + Sparks + Ripples ──
@@ -1084,6 +1103,7 @@
   function patchConfig(patch, opts) {
     var skipRender = Boolean(opts && opts.skipDrawerRender)
     state.config = Object.assign({}, state.config, patch)
+    var optimisticSnapshot = JSON.stringify(state.config) + '|' + (state.customMediaUrl || '')
     applyTokens(state.config)
     syncMedia()
     if (!skipRender && !isEditingDrawerInput()) renderDrawer()
@@ -1096,11 +1116,13 @@
       .then(function (r) { return r.ok ? r.json() : null })
       .then(function (payload) {
         if (payload && payload.config) {
+          var nextCustomUrl = payload.customMediaUrl || ''
+          var syncedSnapshot = JSON.stringify(payload.config) + '|' + nextCustomUrl
           state.config = payload.config
-          state.customMediaUrl = payload.customMediaUrl || ''
+          state.customMediaUrl = nextCustomUrl
           applyTokens(state.config)
           syncMedia()
-          if (!skipRender && !isEditingDrawerInput()) renderDrawer()
+          if (!skipRender && !isEditingDrawerInput() && syncedSnapshot !== optimisticSnapshot) renderDrawer()
           pollUiState()
           window.dispatchEvent(new CustomEvent('anastasia:synced', { detail: payload }))
         }
@@ -1129,7 +1151,7 @@
         var sel = !cfg.useCustomMedia && cfg.scene === sc.id ? '1' : '0'
         return (
           '<button type="button" class="ana-dw-scene" data-scene="' + sc.id + '" data-selected="' + sel + '">' +
-          '<img src="' + sc.thumb + '" alt="' + sc.name + '" loading="lazy"/>' +
+          '<img src="' + sc.thumb + '" data-orig-src="' + sc.thumb + '" alt="' + sc.name + '" decoding="async"/>' +
           '<span>' + sc.name + '</span>' +
           '</button>'
         )
@@ -1263,9 +1285,30 @@
       })
     })
 
+    drawerEl.querySelectorAll('.ana-dw-scene img').forEach(function (img) {
+      var retries = 0
+      function retryThumb() {
+        if (retries >= 2) return
+        retries += 1
+        var orig = img.getAttribute('data-orig-src') || img.src
+        var sep = orig.indexOf('?') >= 0 ? '&' : '?'
+        setTimeout(function () {
+          if (document.contains(img)) img.src = orig + sep + 'retry=' + retries + '&t=' + Date.now()
+        }, retries === 1 ? 260 : 850)
+      }
+      img.addEventListener('error', retryThumb)
+      if (img.complete && img.naturalWidth === 0) retryThumb()
+    })
+
     drawerEl.querySelectorAll('[data-scene]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        patchConfig({ scene: btn.getAttribute('data-scene'), useCustomMedia: false })
+        var nextScene = btn.getAttribute('data-scene')
+        var hadCustom = Boolean(state.config.useCustomMedia)
+        // Update selection border in-place so thumbnails never flicker or abort mid-load
+        drawerEl.querySelectorAll('[data-scene]').forEach(function (el) {
+          el.setAttribute('data-selected', el.getAttribute('data-scene') === nextScene ? '1' : '0')
+        })
+        patchConfig({ scene: nextScene, useCustomMedia: false }, { skipDrawerRender: !hadCustom })
       })
     })
     drawerEl.querySelectorAll('[data-preset]').forEach(function (btn) {
