@@ -28,7 +28,7 @@ A dynamic live-wallpaper & frosted-glass theme plugin for [DeepSeek Harness (DSH
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.7.2`.)*
+*(Within 24 hours of a new release, pin the version to bypass pnpm's release-age cooldown: `dsh plugin --profile web add dsh-theme-anastasia@1.8.0`.)*
 
 ### 2. In DSH Web / Desktop UI
 
@@ -37,13 +37,13 @@ Open **Plugins → Add plugin** (or **Plugin Market → Themes**), search **`dsh
 ### 3. From GitHub Release tarball (no build step)
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.7.2/dsh-theme-anastasia-1.7.2.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.8.0/dsh-theme-anastasia-1.8.0.tgz
 ```
 
 ## Features
 
 - **4 Built-in 2.5K Authentic Scenes with Adaptive Palettes**: *Frost Palace*, *Frostblade Nocturne*, *Astral Rose Window*, and *Snezhnaya Key Art*. Switching scenes smoothly crossfades wallpapers and updates accent & aurora hues automatically. Optional scene rotation (10 / 30 / 60 min).
-- **Custom Looping Video & Animated Wallpaper Upload**: Upload local `.mp4`, `.webm`, `.mov`, `.gif`, `.webp`, `.png`, or `.jpg` files (up to 80 MB) served via HTTP Range `206` streaming routes on the host.
+- **Custom Wallpaper Studio + Dynamic / Static Mode (Static-to-Live Engine)**: Click or drag-and-drop any local `.png`, `.jpg`, `.webp`, `.avif`, `.gif`, `.mp4`, `.webm`, or `.mov` file (up to 80 MB, HTTP Range `206` streaming) with live thumbnail preview. Toggle anytime between **✨ Dynamic Wallpaper** (automatically transforms even ordinary static photos into cinematic 2.5D live wallpapers with `<1ms` adaptive palette extraction, breathing Ken Burns + 2.5D perspective tilt, volumetric light-shaft sweep, and 3 ambient styles: *Cryo Snow*, *Floating Stardust Bokeh*, or *Minimal Aurora*) and **🖼 Static Wallpaper** (freezes videos and animated GIF/WebP on frame 1 and halts `requestAnimationFrame` for zero idle GPU/CPU usage).
 - **Dual-Canvas 60fps Snow & Vector Cryo Crystals**: Far/mid snow layers on the backdrop canvas and 6-petal vector cryo snowflakes + cursor frost sparks + click ripples on a `pointer-events: none` foreground canvas (`z-index: 40`, above chat surfaces, below modal dialogs). Automatically pauses when the browser tab is hidden and respects `prefers-reduced-motion`.
 - **Living Camera, Royal Cryo Composer, Snezhnaya Hero Chrome & Custom Inscription**: Subtle Ken Burns drift, damped 3D mouse parallax, selectable **Composer Ornaments** (*Royal Cryo Crown + 4-corner filigree + crystal gem send button* / *Crystal Prism* / *Minimal*), selectable **Snezhnaya Hero Styles** (*Snezhnaya Palace* octagonal beveled plaque with twin ice-spear wings & serif frost glaze / *Polar Starline* frameless aurora mist with twin astral underline / *Native*, plus a faceted **Genshin Cryo-inspired elemental emblem** with orbiting Vision ring or *Original Fish*, and optional **custom hero title**), custom Cryo SVG favicon, aurora & thinking-row cryo shimmer during AI streaming, 1px silk border on focused/typing composer, typing sparks, and a **customizable & dismissible** hero inscription quote (defaults to the active scene's Cryo verse, editable live in both the quick drawer and Settings).
 - **✨ Smart Cryo Focus & 4-Tier Active-Chat Readability (Zero Hero Interference)**: Keeps the empty Hero screen 100% full-bleed while **Smart Cryo Focus** (default) adapts automatically to your intent — compact `fit-content` crystal notes for brief replies (never blocking character art), automatic frost condensation for dense replies (code/tables/lists/math), smooth `~92%` clarity focus on hover/text-selection/streaming, gentle `+2.5px` optical depth blur when scrolling long threads, plus one-click switching to **❄ Crystal Cards**, **📖 Frost Column**, or **🫧 Pure Clear**.

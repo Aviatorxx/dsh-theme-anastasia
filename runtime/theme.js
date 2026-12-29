@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.5.0 — Browser live visual engine.
+ * dsh-theme-anastasia v1.8.0 — Browser live visual engine.
  *
  * Highlights:
  *  - Per-scene adaptive Cryo palette & aurora hue sync
@@ -17,7 +17,7 @@
 
   var BOOT = window.__DSH_ANASTASIA_THEME__ || {}
   var state = {
-    version: BOOT.version || '1.7.2',
+    version: BOOT.version || '1.8.0',
     routes: BOOT.routes || {
       config: '/dsh-theme-anastasia/config.json',
       customMedia: '/dsh-theme-anastasia/custom-media',
@@ -35,6 +35,8 @@
     thinking: false,
     visible: !document.hidden,
     sparkRgb: '180, 236, 255',
+    customPalette: null,
+    customPaletteSrc: '',
     rotateTimer: 0,
     rafId: 0,
   }
@@ -303,6 +305,7 @@
   var backdropEl = null
   var stageEl = null
   var imgSlots = [null, null]
+  var stillCanvasEl = null
   var videoEl = null
   var canvasEl = null
   var ctx2d = null
@@ -329,11 +332,124 @@
     return '❄  ' + txt + '  ❄'
   }
 
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255
+    var max = Math.max(r, g, b), min = Math.min(r, g, b)
+    var h = 0, s = 0, l = (max + min) / 2
+    if (max !== min) {
+      var d = max - min
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0)
+      else if (max === g) h = (b - r) / d + 2
+      else h = (r - g) / d + 4
+      h /= 6
+    }
+    return [h, s, l]
+  }
+
+  function hslToRgb(h, s, l) {
+    h = ((h % 1) + 1) % 1
+    var r, g, b
+    if (s === 0) {
+      r = g = b = l
+    } else {
+      var hue2rgb = function (p, q, t) {
+        if (t < 0) t += 1
+        if (t > 1) t -= 1
+        if (t < 1 / 6) return p + (q - p) * 6 * t
+        if (t < 1 / 2) return q
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+        return p
+      }
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s
+      var p = 2 * l - q
+      r = hue2rgb(p, q, h + 1 / 3)
+      g = hue2rgb(p, q, h)
+      b = hue2rgb(p, q, h - 1 / 3)
+    }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)]
+  }
+
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(function (c) { return Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0') }).join('')
+  }
+
+  // Extract a harmonious adaptive palette from any user-uploaded static image in <1ms
+  function extractImagePalette(imgEl, srcKey) {
+    if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return null
+    if (state.customPalette && state.customPaletteSrc === srcKey) return state.customPalette
+    try {
+      var c = document.createElement('canvas')
+      c.width = 40
+      c.height = 24
+      var g = c.getContext('2d', { willReadFrequently: true })
+      if (!g) return null
+      g.drawImage(imgEl, 0, 0, 40, 24)
+      var data = g.getImageData(0, 0, 40, 24).data
+      var bins = new Array(12)
+      for (var bi = 0; bi < 12; bi++) bins[bi] = { w: 0, hSin: 0, hCos: 0, s: 0, l: 0 }
+      for (var i = 0; i < data.length; i += 4) {
+        if (data[i + 3] < 128) continue
+        var hsl = rgbToHsl(data[i], data[i + 1], data[i + 2])
+        if (hsl[2] < 0.1 || hsl[2] > 0.93) continue
+        var weight = 0.25 + hsl[1] * hsl[1] * 2.4
+        var idx = Math.floor(hsl[0] * 12) % 12
+        var ang = hsl[0] * Math.PI * 2
+        bins[idx].w += weight
+        bins[idx].hSin += Math.sin(ang) * weight
+        bins[idx].hCos += Math.cos(ang) * weight
+        bins[idx].s += hsl[1] * weight
+        bins[idx].l += hsl[2] * weight
+      }
+      bins.sort(function (a, b) { return b.w - a.w })
+      var top = bins[0]
+      if (!top || top.w <= 0) return null
+      var h1 = (Math.atan2(top.hSin, top.hCos) / (Math.PI * 2) + 1) % 1
+      var s1 = Math.max(0.42, Math.min(0.86, top.s / top.w))
+      var second = bins[1] && bins[1].w > top.w * 0.2 ? bins[1] : null
+      var h2 = second ? (Math.atan2(second.hSin, second.hCos) / (Math.PI * 2) + 1) % 1 : (h1 + 0.09) % 1
+      var darkRgb = hslToRgb(h1, Math.max(0.62, s1), 0.72)
+      var softRgb = hslToRgb(h1, Math.max(0.55, s1 * 0.92), 0.84)
+      var lightRgb = hslToRgb(h1, Math.max(0.56, Math.min(0.84, s1)), 0.42)
+      var aurA = hslToRgb(h1, Math.max(0.58, s1), 0.68)
+      var aurB = hslToRgb(h2, Math.max(0.52, s1 * 0.9), 0.66)
+      var aurC = hslToRgb((h1 + 0.04) % 1, Math.max(0.45, s1 * 0.75), 0.86)
+      var spark = hslToRgb(h1, Math.max(0.55, s1 * 0.9), 0.82)
+      var pal = {
+        darkAccent: rgbToHex(darkRgb),
+        darkAccentSoft: rgbToHex(softRgb),
+        lightAccent: rgbToHex(lightRgb),
+        auroraA: 'rgba(' + aurA.join(', ') + ', 0.36)',
+        auroraB: 'rgba(' + aurB.join(', ') + ', 0.30)',
+        auroraC: 'rgba(' + aurC.join(', ') + ', 0.24)',
+        sparkRgb: spark.join(', '),
+      }
+      state.customPalette = pal
+      state.customPaletteSrc = srcKey
+      return pal
+    } catch (_) {
+      return null
+    }
+  }
+
+  function applyPalette(pal) {
+    if (!pal) return
+    state.sparkRgb = pal.sparkRgb || '180, 236, 255'
+    if (pal.darkAccent) root.style.setProperty('--ana-scene-dark-accent', pal.darkAccent)
+    if (pal.darkAccentSoft) root.style.setProperty('--ana-scene-dark-accent-soft', pal.darkAccentSoft)
+    if (pal.lightAccent) root.style.setProperty('--ana-scene-light-accent', pal.lightAccent)
+    if (pal.auroraA) root.style.setProperty('--ana-aurora-a', pal.auroraA)
+    if (pal.auroraB) root.style.setProperty('--ana-aurora-b', pal.auroraB)
+    if (pal.auroraC) root.style.setProperty('--ana-aurora-c', pal.auroraC)
+  }
+
   function applyTokens(cfg) {
     if (!cfg.enabled) {
       root.removeAttribute('data-ana')
       root.removeAttribute('data-ana-kb')
       root.removeAttribute('data-ana-paused')
+      root.removeAttribute('data-ana-motion')
+      root.removeAttribute('data-ana-live-photo')
       root.removeAttribute('data-ana-thinking')
       root.removeAttribute('data-ana-typing')
       root.removeAttribute('data-ana-showcase')
@@ -357,8 +473,9 @@
     }
 
     var scene = getScene(cfg.scene)
-    var pal = scene.palette || {}
-    state.sparkRgb = pal.sparkRgb || '180, 236, 255'
+    var useCustomImgPal = Boolean(cfg.useCustomMedia && cfg.customMediaType !== 'video' && state.customPalette && state.customPaletteSrc === state.customMediaUrl)
+    var pal = useCustomImgPal ? state.customPalette : (scene.palette || {})
+    applyPalette(pal)
 
     var composerStyle = cfg.composerStyle || (cfg.crownOrnament === false ? 'minimal' : 'royal')
     var heroStyle = cfg.heroStyle || 'cryo'
@@ -366,9 +483,19 @@
     var chatReadability = cfg.chatReadability || 'smart'
     var customHeroTitle = typeof cfg.customHeroTitle === 'string' ? cfg.customHeroTitle.trim() : ''
 
+    var motion = cfg.wallpaperMotion === 'static' ? 'static' : 'dynamic'
+    var isLivePhoto = Boolean(
+      motion === 'dynamic' &&
+      cfg.useCustomMedia &&
+      cfg.customMediaType !== 'video' &&
+      !/\.gif(\?|$)/i.test(cfg.customMediaFile || state.customMediaUrl || ''),
+    )
     root.setAttribute('data-ana', 'on')
     root.setAttribute('data-ana-kb', cfg.kenBurns ? '1' : '0')
     root.setAttribute('data-ana-paused', cfg.paused ? '1' : '0')
+    root.setAttribute('data-ana-motion', motion)
+    if (isLivePhoto) root.setAttribute('data-ana-live-photo', '1')
+    else root.removeAttribute('data-ana-live-photo')
     root.setAttribute('data-ana-glass', cfg.glassStyle || 'liquid')
     root.setAttribute('data-ana-ornament', cfg.crownOrnament === false ? '0' : '1')
     root.setAttribute('data-ana-composer', composerStyle)
@@ -405,13 +532,7 @@
     root.style.setProperty('--ana-aurora', Number(cfg.auroraIntensity).toFixed(3))
     root.style.setProperty('--ana-focus', resolveFocus(cfg, scene))
 
-    // Per-scene adaptive Cryo palette
-    if (pal.darkAccent) root.style.setProperty('--ana-scene-dark-accent', pal.darkAccent)
-    if (pal.darkAccentSoft) root.style.setProperty('--ana-scene-dark-accent-soft', pal.darkAccentSoft)
-    if (pal.lightAccent) root.style.setProperty('--ana-scene-light-accent', pal.lightAccent)
-    if (pal.auroraA) root.style.setProperty('--ana-aurora-a', pal.auroraA)
-    if (pal.auroraB) root.style.setProperty('--ana-aurora-b', pal.auroraB)
-    if (pal.auroraC) root.style.setProperty('--ana-aurora-c', pal.auroraC)
+    // Adaptive palette already applied via applyPalette(pal) above
 
     if (backdropEl) backdropEl.style.display = ''
     if (fgCanvasEl) fgCanvasEl.style.display = ''
@@ -423,7 +544,10 @@
       if (cfg.sidebarTrigger === false) sidebarBtnEl.setAttribute('data-hidden', '1')
       else sidebarBtnEl.removeAttribute('data-hidden')
       var sbScene = sidebarBtnEl.querySelector('.ana-sb-scene')
-      if (sbScene) sbScene.textContent = cfg.useCustomMedia ? '自定义' : scene.name
+      if (sbScene) {
+        var baseName = cfg.useCustomMedia ? '自定义' : scene.name
+        sbScene.textContent = motion === 'static' ? baseName + ' · 静态' : baseName
+      }
     }
     if (quoteTextEl) {
       var customQ = typeof cfg.customQuote === 'string' ? cfg.customQuote.trim() : ''
@@ -468,22 +592,49 @@
     }
   }
 
-  // ── Media switching with smooth crossfade ──
+  // ── Media switching with smooth crossfade + true static freeze for video/GIF/WebP ──
+  function isStaticMotion(cfg) {
+    return (cfg && cfg.wallpaperMotion) === 'static'
+  }
+
+  function renderStillFrameFromImg(imgEl) {
+    if (!stillCanvasEl || !imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return false
+    try {
+      stillCanvasEl.width = imgEl.naturalWidth
+      stillCanvasEl.height = imgEl.naturalHeight
+      var sctx = stillCanvasEl.getContext('2d')
+      if (!sctx) return false
+      sctx.clearRect(0, 0, stillCanvasEl.width, stillCanvasEl.height)
+      sctx.drawImage(imgEl, 0, 0)
+      return true
+    } catch (_) {
+      return false
+    }
+  }
+
   function syncMedia() {
     if (!backdropEl) return
     var cfg = state.config
     if (!cfg.enabled) return
 
+    var staticMode = isStaticMotion(cfg)
     var isCustomVideo = Boolean(cfg.useCustomMedia && state.customMediaUrl && cfg.customMediaType === 'video')
     var isCustomImage = Boolean(cfg.useCustomMedia && state.customMediaUrl && cfg.customMediaType !== 'video')
+    var isAnimatedCustomImg = Boolean(
+      isCustomImage &&
+      /\.(gif|webp)(\?|$)/i.test(cfg.customMediaFile || state.customMediaUrl || ''),
+    )
     var scene = getScene(cfg.scene)
     var src = isCustomVideo || isCustomImage ? state.customMediaUrl : scene.wallpaper
-    var mediaKey = (isCustomVideo ? 'v:' : 'i:') + src
+    var mediaKey = (isCustomVideo ? 'v:' : 'i:') + src + (staticMode && isAnimatedCustomImg ? ':still' : '')
 
     if (mediaKey === state.currentMediaKey) {
       if (isCustomVideo && videoEl) {
-        if (cfg.paused) videoEl.pause()
-        else videoEl.play().catch(function () {})
+        if (cfg.paused || staticMode) {
+          try { videoEl.pause() } catch (_) {}
+        } else {
+          videoEl.play().catch(function () {})
+        }
       }
       return
     }
@@ -492,12 +643,26 @@
     if (isCustomVideo) {
       imgSlots[0].setAttribute('data-active', '0')
       imgSlots[1].setAttribute('data-active', '0')
+      if (stillCanvasEl) stillCanvasEl.setAttribute('data-active', '0')
       if (videoEl.getAttribute('src') !== src) {
         videoEl.src = src
         videoEl.load()
       }
       videoEl.setAttribute('data-active', '1')
-      if (!cfg.paused) videoEl.play().catch(function () {})
+      if (cfg.paused || staticMode) {
+        if (videoEl.readyState >= 2) {
+          try { videoEl.pause() } catch (_) {}
+        } else {
+          videoEl.addEventListener('loadeddata', function onFirstFrame() {
+            videoEl.removeEventListener('loadeddata', onFirstFrame)
+            if (state.config.paused || isStaticMotion(state.config)) {
+              try { videoEl.pause() } catch (_) {}
+            }
+          })
+        }
+      } else {
+        videoEl.play().catch(function () {})
+      }
       return
     }
 
@@ -511,12 +676,28 @@
     var nextEl = imgSlots[nextSlot]
     var retryCount = 0
 
+    function activateImage() {
+      if (isCustomImage) {
+        var extracted = extractImagePalette(nextEl, src)
+        if (extracted) applyPalette(extracted)
+      }
+      if (staticMode && isAnimatedCustomImg && renderStillFrameFromImg(nextEl)) {
+        stillCanvasEl.setAttribute('data-active', '1')
+        nextEl.setAttribute('data-active', '0')
+        curEl.setAttribute('data-active', '0')
+        state.activeImgSlot = nextSlot
+        return
+      }
+      if (stillCanvasEl) stillCanvasEl.setAttribute('data-active', '0')
+      nextEl.setAttribute('data-active', '1')
+      curEl.setAttribute('data-active', '0')
+      state.activeImgSlot = nextSlot
+    }
+
     function loadBackdrop(targetSrc) {
       nextEl.onload = function () {
         if (state.currentMediaKey !== mediaKey) return
-        nextEl.setAttribute('data-active', '1')
-        curEl.setAttribute('data-active', '0')
-        state.activeImgSlot = nextSlot
+        activateImage()
       }
       nextEl.onerror = function () {
         if (state.currentMediaKey !== mediaKey) return
@@ -534,9 +715,7 @@
       }
       nextEl.src = targetSrc
       if (nextEl.complete && nextEl.naturalWidth > 0) {
-        nextEl.setAttribute('data-active', '1')
-        curEl.setAttribute('data-active', '0')
-        state.activeImgSlot = nextSlot
+        activateImage()
       }
     }
     loadBackdrop(src)
@@ -658,7 +837,7 @@
   }
 
   function emitTypingSparks(target) {
-    if (!state.config.enabled || !state.config.typingSparks || state.config.paused) return
+    if (!state.config.enabled || !state.config.typingSparks || state.config.paused || isStaticMotion(state.config)) return
     if (sparks.length > 56) return
     var card = target.closest('[class*="_card"]') || target
     var rect = card.getBoundingClientRect()
@@ -685,7 +864,7 @@
   }
 
   function shouldRunAnimLoop() {
-    return Boolean(state.config.enabled && state.visible && !state.config.paused)
+    return Boolean(state.config.enabled && state.visible && !state.config.paused && !isStaticMotion(state.config))
   }
 
   function syncAnimLoop() {
@@ -694,11 +873,28 @@
         lastFrameTime = 0
         state.rafId = requestAnimationFrame(stepAnimation)
       }
-    } else if (state.rafId) {
-      cancelAnimationFrame(state.rafId)
-      state.rafId = 0
+    } else {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId)
+        state.rafId = 0
+      }
       if (ctx2d) ctx2d.clearRect(0, 0, width, height)
       if (fgCtx2d) fgCtx2d.clearRect(0, 0, width, height)
+      if (isStaticMotion(state.config)) {
+        curPx = 0
+        curPy = 0
+        sparks.length = 0
+        ripples.length = 0
+        if (stageEl) {
+          stageEl.style.setProperty('--ana-px', '0px')
+          stageEl.style.setProperty('--ana-py', '0px')
+          stageEl.style.setProperty('--ana-rx', '0deg')
+          stageEl.style.setProperty('--ana-ry', '0deg')
+        }
+        root.style.setProperty('--ana-px', '0px')
+        root.style.setProperty('--ana-py', '0px')
+        root.style.setProperty('--ana-scale', '1')
+      }
     }
   }
 
@@ -713,15 +909,27 @@
     lastFrameTime = ts
     var tSec = ts * 0.001
 
-    // 1. Damped 3D mouse parallax
-    var pStrength = state.config.paused ? 0 : Number(state.config.parallaxStrength || 0)
-    var targetPx = -mouseNormX * 16 * pStrength
-    var targetPy = -mouseNormY * 10 * pStrength
+    // 1. Damped 3D mouse parallax + autonomous 2.5D breathing tilt for live static photos
+    var isLivePhoto = Boolean(state.config.useCustomMedia && state.config.customMediaType !== 'video')
+    var pStrength = state.config.paused ? 0 : Math.max(isLivePhoto ? 0.45 : 0, Number(state.config.parallaxStrength || 0))
+    var autoX = isLivePhoto ? Math.sin(tSec * 0.24) * 7 : 0
+    var autoY = isLivePhoto ? Math.cos(tSec * 0.19) * 5 : 0
+    var targetPx = -mouseNormX * (isLivePhoto ? 22 : 16) * pStrength + autoX
+    var targetPy = -mouseNormY * (isLivePhoto ? 14 : 10) * pStrength + autoY
     curPx += (targetPx - curPx) * Math.min(1, dt * 4.5)
     curPy += (targetPy - curPy) * Math.min(1, dt * 4.5)
     if (stageEl) {
       stageEl.style.setProperty('--ana-px', curPx.toFixed(2) + 'px')
       stageEl.style.setProperty('--ana-py', curPy.toFixed(2) + 'px')
+      if (isLivePhoto) {
+        var rx = (curPy / 22) * 1.15
+        var ry = (-curPx / 26) * 1.15
+        stageEl.style.setProperty('--ana-rx', rx.toFixed(3) + 'deg')
+        stageEl.style.setProperty('--ana-ry', ry.toFixed(3) + 'deg')
+      } else {
+        stageEl.style.setProperty('--ana-rx', '0deg')
+        stageEl.style.setProperty('--ana-ry', '0deg')
+      }
     }
 
     if (!ctx2d) return
@@ -734,13 +942,23 @@
     var dark = isDarkMode()
     var speedMul = state.thinking && state.config.agentPulse ? 1.42 : 1.0
     var cursorInteract = Boolean(state.config.cursorFrost)
+    var effectMode = state.config.liveEffect || 'snow'
 
-    // 2. 3-layer snow & cryo crystals
+    // 2. Adaptive ambient particle engine: 'snow' | 'stardust' (floating bokeh & starlight) | 'aurora' (subtle dust)
     for (var i = 0; i < flakes.length; i++) {
       var f = flakes[i]
-      f.y += f.speedY * speedMul * dt
-      f.x += (f.drift + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp * 0.45) * dt
-      f.angle += f.spin * speedMul * dt
+      if (effectMode === 'aurora' && i % 3 !== 0) continue
+
+      if (effectMode === 'stardust' || effectMode === 'aurora') {
+        var floatMul = effectMode === 'aurora' ? 0.38 : 0.56
+        f.y -= f.speedY * floatMul * speedMul * dt
+        f.x += (f.drift * 0.7 + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp * 0.65) * dt
+        f.angle += f.spin * 0.6 * speedMul * dt
+      } else {
+        f.y += f.speedY * speedMul * dt
+        f.x += (f.drift + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp * 0.45) * dt
+        f.angle += f.spin * speedMul * dt
+      }
 
       if (cursorInteract && mouseClientX > -1000) {
         var dx = f.x - mouseClientX
@@ -754,17 +972,60 @@
         }
       }
 
-      if (f.y > height + 24) {
+      if (effectMode === 'stardust' || effectMode === 'aurora') {
+        if (f.y < -30) {
+          f.y = height + 24 + Math.random() * 24
+          f.x = Math.random() * width
+        }
+      } else if (f.y > height + 24) {
         flakes[i] = createFlake(false)
         continue
       }
       if (f.x < -30) f.x = width + 24
       if (f.x > width + 30) f.x = -24
 
-      var tw = 0.78 + 0.22 * Math.sin(tSec * 2.1 + f.twinkle)
+      var tw = 0.72 + 0.28 * Math.sin(tSec * (effectMode === 'stardust' ? 2.6 : 2.1) + f.twinkle)
       var a = f.alpha * tw
 
-      if (f.layer === 2) {
+      if (effectMode === 'stardust' || effectMode === 'aurora') {
+        var targetC = f.layer === 2 ? (fgCtx2d || ctx2d) : ctx2d
+        if (f.layer === 2 && effectMode === 'stardust') {
+          var orbR = f.size * 1.35
+          var grad = targetC.createRadialGradient(f.x, f.y, 0, f.x, f.y, orbR)
+          grad.addColorStop(0, 'rgba(255, 255, 255, ' + (a * 0.92).toFixed(3) + ')')
+          grad.addColorStop(0.35, 'rgba(' + state.sparkRgb + ', ' + (a * 0.52).toFixed(3) + ')')
+          grad.addColorStop(1, 'rgba(' + state.sparkRgb + ', 0)')
+          targetC.fillStyle = grad
+          targetC.beginPath()
+          targetC.arc(f.x, f.y, orbR, 0, Math.PI * 2)
+          targetC.fill()
+          var sr = f.size * 0.65
+          targetC.save()
+          targetC.translate(f.x, f.y)
+          targetC.rotate(f.angle * 0.5)
+          targetC.fillStyle = 'rgba(255, 255, 255, ' + (a * 0.88).toFixed(3) + ')'
+          targetC.beginPath()
+          targetC.moveTo(0, -sr); targetC.lineTo(sr * 0.24, -sr * 0.24)
+          targetC.lineTo(sr, 0); targetC.lineTo(sr * 0.24, sr * 0.24)
+          targetC.lineTo(0, sr); targetC.lineTo(-sr * 0.24, sr * 0.24)
+          targetC.lineTo(-sr, 0); targetC.lineTo(-sr * 0.24, -sr * 0.24)
+          targetC.closePath()
+          targetC.fill()
+          targetC.restore()
+        } else {
+          var moteR = f.size * (effectMode === 'aurora' ? 1.45 : 1.85)
+          var mg = targetC.createRadialGradient(f.x, f.y, 0, f.x, f.y, moteR)
+          mg.addColorStop(0, dark
+            ? 'rgba(255, 255, 255, ' + (a * 0.82).toFixed(3) + ')'
+            : 'rgba(' + state.sparkRgb + ', ' + (a * 0.85).toFixed(3) + ')')
+          mg.addColorStop(0.5, 'rgba(' + state.sparkRgb + ', ' + (a * 0.36).toFixed(3) + ')')
+          mg.addColorStop(1, 'rgba(' + state.sparkRgb + ', 0)')
+          targetC.fillStyle = mg
+          targetC.beginPath()
+          targetC.arc(f.x, f.y, moteR, 0, Math.PI * 2)
+          targetC.fill()
+        }
+      } else if (f.layer === 2) {
         var targetCtx = fgCtx2d || ctx2d
         targetCtx.save()
         targetCtx.translate(f.x, f.y)
@@ -1211,28 +1472,74 @@
       .join('')
 
     var tab = state.drawerTab === 'custom' ? 'custom' : 'scene'
+    var isStatic = isStaticMotion(cfg)
+    var hasCustom = Boolean(cfg.customMediaFile && state.customMediaUrl)
+    var customKind = cfg.customMediaType === 'video'
+      ? '视频'
+      : (/\.gif(\?|$)/i.test(cfg.customMediaFile || '') ? 'GIF' : '图片')
+    var customLabel = cfg.customMediaLabel || (cfg.customMediaType === 'video' ? '自定义视频壁纸' : '自定义图片壁纸')
+    var customThumbHtml = ''
+    if (hasCustom) {
+      var thumbTag = cfg.customMediaType === 'video'
+        ? '<video src="' + escapeAttr(state.customMediaUrl) + '" muted playsinline preload="metadata"></video>'
+        : '<img src="' + escapeAttr(state.customMediaUrl) + '" alt="自定义壁纸" decoding="async"/>'
+      customThumbHtml =
+        '<div class="ana-dw-custom" data-has-media="1" data-selected="' + (cfg.useCustomMedia ? '1' : '0') + '" data-dropzone="1">' +
+        '<div class="ana-dw-custom-thumb" data-action="use-custom" title="点击切换到自定义壁纸">' + thumbTag + '</div>' +
+        '<div class="ana-dw-custom-info" data-action="use-custom">' +
+        '<div class="ana-dw-custom-name">' + escapeAttr(customLabel) + '</div>' +
+        '<div class="ana-dw-custom-meta">' + customKind + (cfg.useCustomMedia ? ' · 使用中' : ' · 点击启用') + '</div>' +
+        '</div>' +
+        '<button type="button" class="ana-dw-btn" data-action="upload" title="更换自定义壁纸">更换</button>' +
+        '<button type="button" class="ana-dw-btn" data-action="delete-custom" title="删除自定义壁纸">✕</button>' +
+        '</div>'
+    } else {
+      customThumbHtml =
+        '<div class="ana-dw-custom" data-has-media="0" data-dropzone="1">' +
+        '<button type="button" class="ana-dw-custom-empty" data-action="upload">🖼 自定义壁纸（上传或拖拽 图片 / GIF / 视频）</button>' +
+        '</div>'
+    }
+
+    var motionBtns =
+      '<div class="ana-dw-motion">' +
+      '<button type="button" class="ana-dw-btn" data-motion="dynamic" data-active="' + (isStatic ? '0' : '1') + '">✨ 动态壁纸</button>' +
+      '<button type="button" class="ana-dw-btn" data-motion="static" data-active="' + (isStatic ? '1' : '0') + '">🖼 静态壁纸</button>' +
+      '</div>'
+
+    var curEffect = cfg.liveEffect || 'snow'
+    var effectBtns = isStatic
+      ? ''
+      : '<div class="ana-dw-effects">' +
+        '<button type="button" class="ana-dw-btn" data-effect="snow" data-active="' + (curEffect === 'snow' ? '1' : '0') + '">❄ 飘雪冰晶</button>' +
+        '<button type="button" class="ana-dw-btn" data-effect="stardust" data-active="' + (curEffect === 'stardust' ? '1' : '0') + '">✨ 浮光星尘</button>' +
+        '<button type="button" class="ana-dw-btn" data-effect="aurora" data-active="' + (curEffect === 'aurora' ? '1' : '0') + '">🌌 流光呼吸</button>' +
+        '</div>'
 
     var sceneBody =
       '<div class="ana-dw-grid">' + sceneHtml + '</div>' +
+      customThumbHtml +
+      motionBtns +
+      effectBtns +
       '<div class="ana-dw-row">' + presetBtns + '</div>' +
       '<div class="ana-dw-row">' + glassBtns + '</div>' +
       '<div class="ana-dw-slider">' +
       '<div class="ana-dw-slider-head"><span>' + (dark ? '暗色画布不透明度' : '亮色画布不透明度') + '</span><span data-val="' + surfaceKey + '">' + surfaceVal + '%</span></div>' +
       '<input type="range" min="0" max="88" value="' + surfaceVal + '" data-slider="' + surfaceKey + '"/>' +
       '</div>' +
-      '<div class="ana-dw-slider">' +
-      '<div class="ana-dw-slider-head"><span>飘雪与冰晶密度</span><span data-val="snowDensity">' + snowVal + '%</span></div>' +
-      '<input type="range" min="0" max="150" value="' + snowVal + '" data-slider="snowDensity"/>' +
-      '</div>' +
-      '<div class="ana-dw-slider">' +
-      '<div class="ana-dw-slider-head"><span>至冬极光强度</span><span data-val="auroraIntensity">' + auroraVal + '%</span></div>' +
-      '<input type="range" min="0" max="120" value="' + auroraVal + '" data-slider="auroraIntensity"/>' +
-      '</div>' +
+      (isStatic
+        ? ''
+        : '<div class="ana-dw-slider">' +
+          '<div class="ana-dw-slider-head"><span>' + (curEffect === 'stardust' ? '浮光星尘密度' : curEffect === 'aurora' ? '微光尘粒密度' : '飘雪与冰晶密度') + '</span><span data-val="snowDensity">' + snowVal + '%</span></div>' +
+          '<input type="range" min="0" max="150" value="' + snowVal + '" data-slider="snowDensity"/>' +
+          '</div>' +
+          '<div class="ana-dw-slider">' +
+          '<div class="ana-dw-slider-head"><span>极光与流光强度</span><span data-val="auroraIntensity">' + auroraVal + '%</span></div>' +
+          '<input type="range" min="0" max="120" value="' + auroraVal + '" data-slider="auroraIntensity"/>' +
+          '</div>') +
       '<div class="ana-dw-row">' +
       '<button type="button" class="ana-dw-btn" data-action="showcase">👁 赏图</button>' +
-      '<button type="button" class="ana-dw-btn" data-action="pause" data-active="' + (cfg.paused ? '1' : '0') + '">' + (cfg.paused ? '▶ 恢复' : '⏸ 暂停') + '</button>' +
+      (isStatic ? '' : '<button type="button" class="ana-dw-btn" data-action="pause" data-active="' + (cfg.paused ? '1' : '0') + '">' + (cfg.paused ? '▶ 恢复' : '⏸ 暂停') + '</button>') +
       '<button type="button" class="ana-dw-btn" data-action="privacy" data-active="' + (cfg.privacyBlur ? '1' : '0') + '">🔒 隐私</button>' +
-      '<button type="button" class="ana-dw-btn" data-action="upload">🎬 视频/动图</button>' +
       (cfg.useCustomMedia ? '<button type="button" class="ana-dw-btn" data-action="clear-custom">用回内置</button>' : '') +
       '</div>'
 
@@ -1407,33 +1714,103 @@
     if (pauseBtn) pauseBtn.addEventListener('click', function () { patchConfig({ paused: !state.config.paused }) })
     var clearBtn = drawerEl.querySelector('[data-action="clear-custom"]')
     if (clearBtn) clearBtn.addEventListener('click', function () { patchConfig({ useCustomMedia: false }) })
+    drawerEl.querySelectorAll('[data-motion]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextMotion = btn.getAttribute('data-motion') === 'static' ? 'static' : 'dynamic'
+        if (nextMotion === 'dynamic') {
+          var patch = { wallpaperMotion: 'dynamic', paused: false, kenBurns: true }
+          if (Number(state.config.auroraIntensity || 0) < 0.25) patch.auroraIntensity = 0.65
+          if (Number(state.config.parallaxStrength || 0) < 0.2) patch.parallaxStrength = 0.55
+          patchConfig(patch)
+        } else {
+          patchConfig({ wallpaperMotion: 'static', paused: false })
+        }
+      })
+    })
+    drawerEl.querySelectorAll('[data-effect]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextEffect = btn.getAttribute('data-effect') || 'snow'
+        var patch = { liveEffect: nextEffect, wallpaperMotion: 'dynamic', paused: false }
+        if (Number(state.config.snowDensity || 0) < 0.2) patch.snowDensity = 0.85
+        patchConfig(patch)
+      })
+    })
+    drawerEl.querySelectorAll('[data-action="use-custom"]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        if (state.config.customMediaFile) {
+          patchConfig({ useCustomMedia: true })
+        }
+      })
+    })
+    var delCustomBtn = drawerEl.querySelector('[data-action="delete-custom"]')
+    if (delCustomBtn) {
+      delCustomBtn.addEventListener('click', function () {
+        fetch(state.routes.customMedia, { method: 'DELETE' })
+          .then(function (r) { return r.ok ? r.json() : null })
+          .then(function (payload) {
+            if (payload && payload.config) {
+              state.config = payload.config
+              state.customMediaUrl = ''
+              applyTokens(state.config)
+              syncMedia()
+              renderDrawer()
+              window.dispatchEvent(new CustomEvent('anastasia:synced', { detail: payload }))
+            }
+          })
+          .catch(function () {})
+      })
+    }
+
+    function uploadCustomFile(file, btnEl) {
+      if (!file) return
+      if (btnEl) btnEl.textContent = '上传中…'
+      fetch(state.routes.customMedia + '?filename=' + encodeURIComponent(file.name), {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      })
+        .then(function (r) { return r.json() })
+        .then(function (payload) {
+          if (payload && payload.config) {
+            state.config = payload.config
+            state.customMediaUrl = payload.customMediaUrl || ''
+            applyTokens(state.config)
+            syncMedia()
+            renderDrawer()
+            window.dispatchEvent(new CustomEvent('anastasia:synced', { detail: payload }))
+          } else if (btnEl) {
+            btnEl.textContent = (payload && payload.error) || '上传失败'
+          }
+        })
+        .catch(function () { if (btnEl) btnEl.textContent = '上传失败' })
+    }
+
+    var dropzone = drawerEl.querySelector('[data-dropzone="1"]')
+    if (dropzone) {
+      dropzone.addEventListener('dragover', function (e) {
+        e.preventDefault()
+        dropzone.setAttribute('data-drag', '1')
+      })
+      dropzone.addEventListener('dragleave', function () {
+        dropzone.removeAttribute('data-drag')
+      })
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault()
+        dropzone.removeAttribute('data-drag')
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]
+        if (f) uploadCustomFile(f, drawerEl.querySelector('[data-action="upload"]'))
+      })
+    }
+
     var uploadBtn = drawerEl.querySelector('[data-action="upload"]')
     if (uploadBtn) {
       uploadBtn.addEventListener('click', function () {
         var input = document.createElement('input')
         input.type = 'file'
-        input.accept = 'video/mp4,video/webm,video/quicktime,image/gif,image/webp,image/png,image/jpeg'
+        input.accept = 'image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime'
         input.onchange = function () {
           var file = input.files && input.files[0]
-          if (!file) return
-          uploadBtn.textContent = '上传中…'
-          fetch(state.routes.customMedia + '?filename=' + encodeURIComponent(file.name), {
-            method: 'POST',
-            headers: { 'Content-Type': file.type || 'application/octet-stream' },
-            body: file,
-          })
-            .then(function (r) { return r.json() })
-            .then(function (payload) {
-              if (payload && payload.config) {
-                state.config = payload.config
-                state.customMediaUrl = payload.customMediaUrl || ''
-                applyTokens(state.config)
-                syncMedia()
-                renderDrawer()
-                window.dispatchEvent(new CustomEvent('anastasia:synced', { detail: payload }))
-              }
-            })
-            .catch(function () { uploadBtn.textContent = '上传失败' })
+          if (file) uploadCustomFile(file, uploadBtn)
         }
         input.click()
       })
@@ -1498,6 +1875,9 @@
     imgSlots[1].className = 'ana-media-layer'
     imgSlots[1].alt = ''
 
+    stillCanvasEl = document.createElement('canvas')
+    stillCanvasEl.className = 'ana-media-layer ana-still-layer'
+
     videoEl = document.createElement('video')
     videoEl.className = 'ana-media-layer'
     videoEl.muted = true
@@ -1507,10 +1887,14 @@
 
     stageEl.appendChild(imgSlots[0])
     stageEl.appendChild(imgSlots[1])
+    stageEl.appendChild(stillCanvasEl)
     stageEl.appendChild(videoEl)
 
     var auroraEl = document.createElement('div')
     auroraEl.className = 'ana-aurora'
+
+    var lightShaftEl = document.createElement('div')
+    lightShaftEl.className = 'ana-light-shaft'
 
     canvasEl = document.createElement('canvas')
     canvasEl.id = 'anastasia-canvas'
@@ -1524,6 +1908,7 @@
 
     backdropEl.appendChild(stageEl)
     backdropEl.appendChild(auroraEl)
+    backdropEl.appendChild(lightShaftEl)
     backdropEl.appendChild(canvasEl)
     backdropEl.appendChild(veilEl)
     backdropEl.appendChild(frameEl)
@@ -1585,7 +1970,7 @@
         return
       }
       if (state.drawerOpen) toggleDrawer(false)
-      if (state.config.enabled && state.config.clickRipple && !state.config.paused && ripples.length < 8) {
+      if (state.config.enabled && state.config.clickRipple && !state.config.paused && !isStaticMotion(state.config) && ripples.length < 8) {
         ripples.push({ x: e.clientX, y: e.clientY, life: 0.34, maxLife: 0.34 })
       }
     })
@@ -1640,7 +2025,7 @@
       mouseNormX = (e.clientX / width - 0.5) * 2
       mouseNormY = (e.clientY / height - 0.5) * 2
 
-      if (state.config.enabled && state.config.cursorFrost && !state.config.paused) {
+      if (state.config.enabled && state.config.cursorFrost && !state.config.paused && !isStaticMotion(state.config)) {
         var now = performance.now()
         if (now - lastSparkAt > 52 && sparks.length < 32) {
           lastSparkAt = now

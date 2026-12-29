@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.7.2 — Client Settings Panel (`settings.section` slot).
+ * dsh-theme-anastasia v1.8.0 — Client Settings Panel (`settings.section` slot).
  */
 window.__ModuleLoader__.load({
   id: 'dsh-theme-anastasia',
@@ -179,7 +179,7 @@ window.__ModuleLoader__.load({
             if (payload && payload.config) {
               setData(payload)
               broadcast(payload)
-              setStatus('已应用自定义动态素材：' + file.name)
+              setStatus('已应用自定义壁纸：' + file.name)
             }
           })
           .catch(function () { setStatus('上传失败') })
@@ -283,7 +283,7 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.7.2') + ')'),
+          h('div', { style: S.title }, '❄ 霜冕昭苏 · 冰之女皇安娜丝塔夏 (v' + (data.version || '1.8.0') + ')'),
           h('div', { style: S.sub }, '所有调节均实时生效；快捷键 Alt+A 面板、Alt+V 纯享赏图、Alt+P 隐私模糊工作区名。'),
           h(
             'div',
@@ -575,18 +575,132 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { style: S.card },
-          h('div', { style: S.title }, '自定义动态视频 / 动图壁纸'),
-          h('div', { style: S.sub }, '支持上传 MP4 / WebM / MOV 循环视频（自动静音无缝循环）或 GIF / WebP / PNG / JPG，上限 80MB，同时叠加飘雪与极光特效。'),
+          h('div', { style: S.title }, '自定义壁纸与动静态模式'),
+          h('div', { style: S.sub }, '上传任意本地图片（PNG / JPG / WebP / AVIF / GIF）或循环视频（MP4 / WebM / MOV，上限 80MB）作为背景壁纸，并可一键切换「动态壁纸」或「静态壁纸」模式。'),
+          h(
+            'div',
+            { style: S.row },
+            h('span', { style: S.sub }, '壁纸模式：'),
+            [
+              { id: 'dynamic', label: '✨ 动态壁纸（静态图自动升级 2.5D 活画 + 提色流光；视频/GIF 循环）' },
+              { id: 'static', label: '🖼 静态壁纸（纯静态画面，视频/GIF 冻帧，关闭动效零 GPU 占用）' },
+            ].map(function (m) {
+              var active = (cfg.wallpaperMotion || 'dynamic') === m.id
+              return h(
+                'button',
+                {
+                  key: m.id,
+                  style: active ? S.btnActive : S.btn,
+                  onClick: function () {
+                    if (m.id === 'dynamic') {
+                      var p = { wallpaperMotion: 'dynamic', paused: false, kenBurns: true }
+                      if (Number(cfg.auroraIntensity || 0) < 0.25) p.auroraIntensity = 0.65
+                      if (Number(cfg.parallaxStrength || 0) < 0.2) p.parallaxStrength = 0.55
+                      update(p)
+                    } else {
+                      update({ wallpaperMotion: 'static', paused: false })
+                    }
+                  },
+                },
+                m.label,
+              )
+            }),
+          ),
+          (cfg.wallpaperMotion || 'dynamic') !== 'static'
+            ? h(
+                'div',
+                { style: S.row },
+                h('span', { style: S.sub }, '动态氛围风格（自动提取自定义静态图主色）：'),
+                [
+                  { id: 'snow', label: '❄ 飘雪冰晶' },
+                  { id: 'stardust', label: '✨ 浮光星尘（百搭任意静态图）' },
+                  { id: 'aurora', label: '🌌 流光呼吸（极简电影感）' },
+                ].map(function (ef) {
+                  var active = (cfg.liveEffect || 'snow') === ef.id
+                  return h(
+                    'button',
+                    {
+                      key: ef.id,
+                      style: active ? S.btnActive : S.btn,
+                      onClick: function () {
+                        var p = { liveEffect: ef.id, wallpaperMotion: 'dynamic', paused: false }
+                        if (Number(cfg.snowDensity || 0) < 0.2) p.snowDensity = 0.85
+                        update(p)
+                      },
+                    },
+                    ef.label,
+                  )
+                }),
+              )
+            : null,
+          cfg.customMediaFile && data.customMediaUrl
+            ? h(
+                'div',
+                {
+                  style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '10px',
+                    borderRadius: '10px',
+                    border: cfg.useCustomMedia ? '1.5px solid #38bdf8' : '1px solid ' + C.border,
+                    background: 'rgba(56, 189, 248, 0.06)',
+                    flexWrap: 'wrap',
+                  },
+                },
+                h(
+                  'div',
+                  {
+                    style: {
+                      width: '150px',
+                      aspectRatio: '16 / 9',
+                      borderRadius: '8px',
+                      overflow: 'hidden',
+                      flexShrink: 0,
+                      background: 'rgba(10, 24, 48, 0.35)',
+                    },
+                  },
+                  cfg.customMediaType === 'video'
+                    ? h('video', {
+                        src: data.customMediaUrl,
+                        muted: true,
+                        loop: true,
+                        playsInline: true,
+                        autoPlay: (cfg.wallpaperMotion || 'dynamic') !== 'static',
+                        style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+                      })
+                    : h('img', {
+                        src: data.customMediaUrl,
+                        alt: cfg.customMediaLabel || '自定义壁纸',
+                        style: { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+                      }),
+                ),
+                h(
+                  'div',
+                  { style: { flex: 1, minWidth: '180px', display: 'flex', flexDirection: 'column', gap: '4px' } },
+                  h('div', { style: { fontSize: '13px', fontWeight: 600, color: C.label } }, cfg.customMediaLabel || '已上传自定义壁纸'),
+                  h(
+                    'div',
+                    { style: S.sub },
+                    (cfg.customMediaType === 'video' ? '视频素材' : (/\.gif$/i.test(cfg.customMediaFile || '') ? 'GIF 动图' : '图片素材')) +
+                      ' · ' +
+                      (cfg.useCustomMedia ? '当前正在使用' : '已保存，未启用') +
+                      ' · ' +
+                      ((cfg.wallpaperMotion || 'dynamic') === 'static' ? '静态模式' : '动态模式'),
+                  ),
+                ),
+              )
+            : null,
           h(
             'div',
             { style: S.row },
             h(
               'label',
               { style: Object.assign({}, S.btnActive, { display: 'inline-block' }) },
-              '选择本地视频 / 动图…',
+              cfg.customMediaFile ? '更换自定义壁纸…' : '选择本地图片 / 视频壁纸…',
               h('input', {
                 type: 'file',
-                accept: 'video/mp4,video/webm,video/quicktime,image/gif,image/webp,image/png,image/jpeg',
+                accept: 'image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime',
                 style: { display: 'none' },
                 onChange: handleUpload,
               }),
@@ -598,11 +712,11 @@ window.__ModuleLoader__.load({
                     style: cfg.useCustomMedia ? S.btnActive : S.btn,
                     onClick: function () { update({ useCustomMedia: !cfg.useCustomMedia }) },
                   },
-                  cfg.useCustomMedia ? '正在使用自定义素材' : '切换到已上传素材',
+                  cfg.useCustomMedia ? '切回内置场景' : '启用自定义壁纸',
                 )
               : null,
             cfg.customMediaFile
-              ? h('button', { style: S.btn, onClick: clearCustom }, '删除自定义素材')
+              ? h('button', { style: S.btn, onClick: clearCustom }, '删除自定义壁纸')
               : null,
           ),
         ),

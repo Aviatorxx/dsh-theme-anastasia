@@ -1,5 +1,5 @@
 /* ============================================================================
- * dsh-theme-anastasia v1.7.2 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
+ * dsh-theme-anastasia v1.8.0 — 《霜冕昭苏 · 冰之女皇安娜丝塔夏》全屏浑然一体动态主题
  * ============================================================================ */
 
 @property --ana-halo-angle {
@@ -81,13 +81,13 @@ body:not([data-ds-dark-theme]) #anastasia-backdrop {
   background: #e9f2fc;
 }
 
-/* 运镜与视差舞台：向外多留 6% 边距，3D 视差和缓慢缩放时绝不露黑边 */
+/* 运镜与视差舞台：向外多留 6% 边距，3D 视差、微倾透视和缓慢缩放时绝不露黑边 */
 .ana-media-stage {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  transform: translate3d(var(--ana-px, 0px), var(--ana-py, 0px), 0) scale(var(--ana-scale, 1.02));
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  transform: perspective(1400px) translate3d(var(--ana-px, 0px), var(--ana-py, 0px), 0) rotateX(var(--ana-rx, 0deg)) rotateY(var(--ana-ry, 0deg)) scale(var(--ana-scale, 1.02));
   transform-origin: center center;
   will-change: transform;
   filter: blur(var(--ana-blur, 0px)) brightness(var(--ana-brightness, 1)) saturate(1.06);
@@ -121,14 +121,114 @@ html[data-ana-showcase="1"] .ana-media-stage {
   opacity: 1;
 }
 
-html[data-ana="on"][data-ana-kb="1"]:not([data-ana-paused="1"]) .ana-media-layer[data-active="1"]:not(video) {
-  animation: ana-kenburns 34s ease-in-out infinite alternate;
+html[data-ana="on"][data-ana-kb="1"]:not([data-ana-paused="1"]):not([data-ana-motion="static"]) .ana-media-layer[data-active="1"]:not(video) {
+  animation: ana-kenburns 28s ease-in-out infinite alternate;
+}
+
+/* 自定义静态图开启动态模式时，启用更有呼吸感的电影级 2.5D 活画运镜 */
+html[data-ana="on"][data-ana-live-photo="1"]:not([data-ana-paused="1"]):not([data-ana-motion="static"]) .ana-media-layer[data-active="1"]:not(video) {
+  animation: ana-live-photo 22s ease-in-out infinite alternate;
+}
+
+/* 静态壁纸模式：完全静止画面，零缩放、零视差、零极光与飘雪、零合成流光 */
+html[data-ana="on"][data-ana-motion="static"] .ana-media-layer {
+  animation: none !important;
+}
+
+html[data-ana="on"][data-ana-motion="static"] .ana-media-stage {
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+
+html[data-ana="on"][data-ana-motion="static"] .ana-aurora,
+html[data-ana="on"][data-ana-motion="static"] .ana-light-shaft,
+html[data-ana="on"][data-ana-motion="static"] #anastasia-canvas,
+html[data-ana="on"][data-ana-motion="static"] #anastasia-fg-canvas {
+  opacity: 0 !important;
+  transition: opacity 260ms ease;
+}
+
+html[data-ana="on"][data-ana-motion="static"] .ana-aurora::before,
+html[data-ana="on"][data-ana-motion="static"] .ana-aurora::after,
+html[data-ana="on"][data-ana-motion="static"] .ana-light-shaft::before,
+html[data-ana="on"][data-ana-motion="static"] .ana-light-shaft::after,
+html[data-ana="on"][data-ana-motion="static"] div[class*="_composer"] div[class*="_card"]::after {
+  animation: none !important;
 }
 
 @keyframes ana-kenburns {
-  0% { transform: scale(1) translate3d(0, 0, 0); }
-  50% { transform: scale(1.038) translate3d(-0.6%, -0.5%, 0); }
-  100% { transform: scale(1.018) translate3d(0.6%, 0.4%, 0); }
+  0% { transform: scale(1.005) translate3d(0, 0, 0); }
+  50% { transform: scale(1.045) translate3d(-0.75%, -0.55%, 0); }
+  100% { transform: scale(1.022) translate3d(0.75%, 0.45%, 0); }
+}
+
+@keyframes ana-live-photo {
+  0% { transform: scale(1.01) translate3d(-0.5%, -0.35%, 0); }
+  33% { transform: scale(1.058) translate3d(0.85%, -0.65%, 0); }
+  66% { transform: scale(1.035) translate3d(-0.8%, 0.55%, 0); }
+  100% { transform: scale(1.064) translate3d(0.5%, 0.35%, 0); }
+}
+
+/* ── 3B. 静态图动态优化层：电影级丁达尔光束扫光（随壁纸主色自适应，纯静态模式自动关闭） ── */
+.ana-light-shaft {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  opacity: calc(var(--ana-aurora, 0.72) * 0.62);
+  mix-blend-mode: screen;
+  transition: opacity 500ms ease;
+}
+
+body:not([data-ds-dark-theme]) .ana-light-shaft {
+  mix-blend-mode: soft-light;
+  opacity: calc(var(--ana-aurora, 0.72) * 0.78);
+}
+
+html[data-ana="on"][data-ana-live-photo="1"] .ana-light-shaft {
+  opacity: calc(0.28 + var(--ana-aurora, 0.72) * 0.68);
+}
+
+.ana-light-shaft::before,
+.ana-light-shaft::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.ana-light-shaft::before {
+  background: linear-gradient(
+    118deg,
+    transparent 18%,
+    var(--ana-aurora-a, rgba(114, 214, 255, 0.24)) 38%,
+    rgba(255, 255, 255, 0.16) 46%,
+    transparent 64%
+  );
+  animation: ana-shaft-sweep 17s ease-in-out infinite alternate;
+}
+
+.ana-light-shaft::after {
+  background: radial-gradient(
+    46% 36% at 64% 26%,
+    var(--ana-aurora-c, rgba(215, 244, 255, 0.22)),
+    transparent 70%
+  );
+  animation: ana-shaft-breathe 13s ease-in-out infinite alternate;
+}
+
+html[data-ana-paused="1"] .ana-light-shaft::before,
+html[data-ana-paused="1"] .ana-light-shaft::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes ana-shaft-sweep {
+  0% { transform: translate3d(-14%, -4%, 0) rotate(-3deg); opacity: 0.35; }
+  50% { transform: translate3d(4%, 2%, 0) rotate(1deg); opacity: 0.85; }
+  100% { transform: translate3d(16%, 5%, 0) rotate(3deg); opacity: 0.42; }
+}
+
+@keyframes ana-shaft-breathe {
+  0% { transform: translate3d(-4%, -2%, 0) scale(0.94); opacity: 0.32; }
+  100% { transform: translate3d(5%, 3%, 0) scale(1.12); opacity: 0.88; }
 }
 
 /* ── 4. 场景自适应至冬极光层 ── */
@@ -2381,10 +2481,10 @@ body[data-ds-dark-theme] #anastasia-hero-quote {
   bottom: 66px;
   z-index: 99991;
   width: min(326px, calc(100vw - 36px));
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 84px);
   overflow-y: auto;
   border-radius: 16px;
-  padding: 14px;
+  padding: 12px;
   background: rgba(11, 21, 38, 0.93);
   border: 1px solid rgba(135, 212, 255, 0.28);
   -webkit-backdrop-filter: blur(20px) saturate(1.25);
@@ -2395,7 +2495,7 @@ body[data-ds-dark-theme] #anastasia-hero-quote {
   font-size: 12.5px;
   display: none;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
 }
 
 body:not([data-ds-dark-theme]) #anastasia-drawer {
@@ -2525,6 +2625,110 @@ body:not([data-ds-dark-theme]) #anastasia-drawer {
   text-align: left;
 }
 
+/* 抽屉内「自定义壁纸」紧凑预览条与拖拽上传区 */
+.ana-dw-custom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px dashed rgba(130, 206, 255, 0.38);
+  background: rgba(120, 200, 255, 0.08);
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.ana-dw-custom[data-has-media="1"] {
+  border-style: solid;
+  border-color: rgba(130, 206, 255, 0.28);
+}
+
+.ana-dw-custom[data-selected="1"] {
+  border-color: #56c8ff;
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 0 2px rgba(86, 200, 255, 0.22);
+}
+
+.ana-dw-custom[data-drag="1"] {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.ana-dw-custom-thumb {
+  width: 56px;
+  height: 32px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgba(10, 24, 48, 0.28);
+  position: relative;
+  cursor: pointer;
+}
+
+.ana-dw-custom-thumb img,
+.ana-dw-custom-thumb video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ana-dw-custom-info {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.ana-dw-custom-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ana-dw-custom-meta {
+  font-size: 10.5px;
+  opacity: 0.72;
+  margin-top: 1px;
+}
+
+.ana-dw-custom-empty {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 4px 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ana-dw-motion {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.ana-dw-motion .ana-dw-btn {
+  text-align: center;
+}
+
+.ana-dw-effects {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.ana-dw-effects .ana-dw-btn {
+  text-align: center;
+  padding: 4px 5px;
+  font-size: 11px;
+}
+
 .ana-dw-row {
   display: flex;
   align-items: center;
@@ -2620,6 +2824,8 @@ body:not([data-ds-dark-theme]) #anastasia-drawer {
   .ana-media-layer,
   .ana-aurora::before,
   .ana-aurora::after,
+  .ana-light-shaft::before,
+  .ana-light-shaft::after,
   .ana-curtain-sigil,
   div[class*="_composer"] div[class*="_card"]::after {
     animation: none !important;

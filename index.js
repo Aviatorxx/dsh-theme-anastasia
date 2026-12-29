@@ -1,5 +1,5 @@
 /**
- * dsh-theme-anastasia v1.7.2 — Host side plugin.
+ * dsh-theme-anastasia v1.8.0 — Host side plugin.
  *
  * Zero external runtime dependencies: safe against host version drift.
  */
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'theme-anastasia'
 export const inject = []
 
-export const VERSION = '1.7.2'
+export const VERSION = '1.8.0'
 export const ROUTE_PREFIX = '/dsh-theme-anastasia'
 export const CONFIG_ROUTE = `${ROUTE_PREFIX}/config.json`
 export const ASSET_ROUTE = `${ROUTE_PREFIX}/asset`
@@ -155,6 +155,9 @@ export const DEFAULT_CONFIG = Object.freeze({
   useCustomMedia: false,
   customMediaFile: '',
   customMediaType: 'image', // 'video' | 'image'
+  customMediaLabel: '', // sanitized original filename for display
+  wallpaperMotion: 'dynamic', // 'dynamic' | 'static'
+  liveEffect: 'snow', // 'snow' | 'stardust' | 'aurora'
   focusOverride: '', // '' | 'left' | 'center' | 'right'
   glassStyle: 'liquid', // 'liquid' | 'frosted' | 'clear'
   composerStyle: 'royal', // 'royal' | 'crystal' | 'minimal'
@@ -194,6 +197,7 @@ const ALLOWED_MEDIA_EXT = new Map([
   ['.mov', { mime: 'video/quicktime', mediaType: 'video' }],
   ['.gif', { mime: 'image/gif', mediaType: 'image' }],
   ['.webp', { mime: 'image/webp', mediaType: 'image' }],
+  ['.avif', { mime: 'image/avif', mediaType: 'image' }],
   ['.png', { mime: 'image/png', mediaType: 'image' }],
   ['.jpg', { mime: 'image/jpeg', mediaType: 'image' }],
   ['.jpeg', { mime: 'image/jpeg', mediaType: 'image' }],
@@ -205,6 +209,7 @@ const MIME_TO_EXT = new Map([
   ['video/quicktime', '.mov'],
   ['image/gif', '.gif'],
   ['image/webp', '.webp'],
+  ['image/avif', '.avif'],
   ['image/png', '.png'],
   ['image/jpeg', '.jpg'],
 ])
@@ -239,6 +244,9 @@ function sanitizeConfig(raw) {
     ? src.customMediaFile
     : ''
   const customMediaType = src.customMediaType === 'video' ? 'video' : 'image'
+  const customMediaLabel = sanitizeText(src.customMediaLabel, 80)
+  const wallpaperMotion = src.wallpaperMotion === 'static' ? 'static' : 'dynamic'
+  const liveEffect = ['snow', 'stardust', 'aurora'].includes(src.liveEffect) ? src.liveEffect : DEFAULT_CONFIG.liveEffect
   const rotateRaw = Number(src.rotateMinutes)
   const rotateMinutes = [0, 10, 30, 60].includes(rotateRaw) ? rotateRaw : 0
   const glassStyle = ['liquid', 'frosted', 'clear'].includes(src.glassStyle) ? src.glassStyle : DEFAULT_CONFIG.glassStyle
@@ -260,6 +268,9 @@ function sanitizeConfig(raw) {
     useCustomMedia: typeof src.useCustomMedia === 'boolean' ? src.useCustomMedia : DEFAULT_CONFIG.useCustomMedia,
     customMediaFile,
     customMediaType,
+    customMediaLabel,
+    wallpaperMotion,
+    liveEffect,
     focusOverride,
     glassStyle,
     composerStyle,
@@ -457,6 +468,7 @@ export function apply(ctx) {
         const mediaPath = path.join(customMediaDir, cfg.customMediaFile)
         if (!fs.existsSync(mediaPath)) {
           cfg.customMediaFile = ''
+          cfg.customMediaLabel = ''
           cfg.useCustomMedia = false
         }
       }
@@ -546,6 +558,7 @@ export function apply(ctx) {
                   ...DEFAULT_CONFIG,
                   customMediaFile: current.customMediaFile,
                   customMediaType: current.customMediaType,
+                  customMediaLabel: current.customMediaLabel,
                 })
                 sendJson(res, 200, buildClientPayload())
                 return
@@ -613,7 +626,7 @@ export function apply(ctx) {
                 }
                 const meta = ALLOWED_MEDIA_EXT.get(ext)
                 if (!meta) {
-                  sendJson(res, 400, { error: '仅支持 MP4 / WebM / MOV / GIF / WebP / PNG / JPG 格式' })
+                  sendJson(res, 400, { error: '仅支持 MP4 / WebM / MOV / GIF / WebP / AVIF / PNG / JPG 格式' })
                   return
                 }
                 const buf = await readBodyBuffer(req, MAX_UPLOAD_BYTES)
@@ -634,11 +647,18 @@ export function apply(ctx) {
                     // ignore
                   }
                 }
+                const reqMotion = urlObj.searchParams.get('motion')
+                const nextMotion = reqMotion === 'static' || reqMotion === 'dynamic'
+                  ? reqMotion
+                  : prev.wallpaperMotion
+                const cleanLabel = sanitizeText(path.basename(rawName || filename), 80)
                 saveConfig({
                   ...prev,
                   customMediaFile: filename,
                   customMediaType: meta.mediaType,
+                  customMediaLabel: cleanLabel,
                   useCustomMedia: true,
+                  wallpaperMotion: nextMotion,
                 })
                 sendJson(res, 200, buildClientPayload())
                 return
@@ -655,6 +675,7 @@ export function apply(ctx) {
                 saveConfig({
                   ...prev,
                   customMediaFile: '',
+                  customMediaLabel: '',
                   useCustomMedia: false,
                 })
                 sendJson(res, 200, buildClientPayload())

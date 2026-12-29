@@ -28,7 +28,7 @@
 dsh plugin --profile web add dsh-theme-anastasia
 ```
 
-*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.7.2`。)*
+*(新版本发布 24 小时内，可指定版本号绕过 pnpm 冷静期：`dsh plugin --profile web add dsh-theme-anastasia@1.8.0`。)*
 
 ### 2. 在 DSH 界面中安装
 
@@ -37,13 +37,13 @@ dsh plugin --profile web add dsh-theme-anastasia
 ### 3. 通过 GitHub Release 预构建包安装
 
 ```sh
-dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.7.2/dsh-theme-anastasia-1.7.2.tgz
+dsh plugin --profile web add https://github.com/Aviatorxx/dsh-theme-anastasia/releases/download/v1.8.0/dsh-theme-anastasia-1.8.0.tgz
 ```
 
 ## 核心特性
 
 - **4 套精选 2.5K 角色一致超清场景 + 场景自适应色相**：内置「霜冕冰宫」「霜刃裁夜」「星轮执棋」「至冬星穹」，支持平滑交叉淡入切换、构图焦点调节、可选定时轮播（10 / 30 / 60 分钟），切换时自动联动强调色与极光色相。
-- **自定义动态视频 / 动图壁纸**：支持上传本地 `.mp4 / .webm / .mov / .gif / .webp / .png / .jpg`（上限 80 MB），宿主路由支持 HTTP Range `206` 流式静音无缝循环播放，同时可继续叠加飘雪与极光。
+- **自定义壁纸 + 动/静态一键切换（静态图自动转动态活画）**：在快捷抽屉和设置页支持点击或**直接拖拽上传**本地 `.png / .jpg / .webp / .avif / .gif / .mp4 / .webm / .mov`（上限 80 MB，支持 HTTP Range `206` 流式播放）并展示实时预览。随时在 **「✨ 动态壁纸」**（哪怕上传普通静态图，也会自动 `<1ms` 提取画面主色并升级为 2.5D 呼吸运镜 + 微倾视差 + 丁达尔光束扫光，并支持 **❄ 飘雪冰晶 / ✨ 浮光星尘 / 🌌 流光呼吸** 三种百搭氛围）与 **「🖼 静态壁纸」**（视频与 GIF/动态 WebP 自动冻结首帧，彻底停掉 `requestAnimationFrame` 实现零 GPU 占用）之间切换。
 - **双画布 60fps 三层景深飘雪 & 矢量六角冰晶**：远/中景雪雾位于背景层，近景矢量六角冰晶、光标霜尘与点击微漪位于 `pointer-events: none` 前景层（`z-index: 40`，高于聊天界面、低于弹窗与菜单）；后台切页自动停帧省电，遵循 `prefers-reduced-motion`。
 - **细腻动态小巧思 & 皇室冰冠装饰**：
   - 缓慢呼吸运镜（Ken Burns）+ 阻尼 3D 鼠标微视差；
